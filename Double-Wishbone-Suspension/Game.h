@@ -1,4 +1,5 @@
 #pragma once
+#include <unordered_map>
 #include <SDL3/SDL.h>
 #include <vector>
 
@@ -24,6 +25,12 @@ public:
 	void AddActor(class Actor*);
 	void RemoveActor(class Actor*);
 
+	class Skeleton* GetSkeleton(const std::string& fileName);
+	void AddSkeleton(std::string fileName, class Skeleton* skeleton);
+
+	class Animation* GetAnimation(const std::string& fileName);
+	void AddAnimation(std::string fileName, class Animation* animation);
+
 	Renderer& GetRenderer() { return mRenderer; }
 private:
 	static Game* mInstance;
@@ -44,9 +51,10 @@ private:
 	std::vector<class Actor*> mActors;
 	std::vector<class Actor*> mPendingActors;
 
+	// Map of loaded skeletons and animation
+	std::unordered_map<std::string, class Skeleton*> mSkeletons;
+	std::unordered_map<std::string, class Animation*> mAnimations;
+
 	Renderer mRenderer;
-
-	// game
-	class Camera* cam;
 };
-
+ 

@@ -4,14 +4,16 @@
 
 class Camera :	public Actor
 {
-public:
+private:
 	Camera();
-
+public:
+	static Camera* Instance();
 	void OnMouseMotion(const glm::vec2& motion)override;
 	void ActorInput(const glm::vec2& movementAxis)override;
 	void UpdateActor(float deltaTime)override;
 	const glm::mat4& GetView()const { return mView; }
 private:
+	static Camera* mInstance;
 	glm::mat4 mView;
 
 	glm::vec3 mCamDir;

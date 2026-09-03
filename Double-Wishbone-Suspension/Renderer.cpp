@@ -1,29 +1,64 @@
 #include "Renderer.h"
 #include <algorithm>
 #include "ModelComponent.h"
+#include "SkeletalModelComponent.h"
+
+Renderer::Renderer()
+{
+}
 
 void Renderer::AddModelComponent(ModelComponent* model)
 {
 	// TODO: load model's, textures and shaders using renderer
 	// renderer stores array of models and textures and shaders
-	mModels.push_back(model);
+
+	if (!model->isSkeletal())
+		mModels.push_back(model);
+	else mSkeletalModels.push_back((SkeletalModelComponent*)model);
 }
 
 void Renderer::RemoveModelComponent(ModelComponent* model)
 {
-	auto iter = std::find(mModels.begin(), mModels.end(), model);
-
-	if (iter != mModels.end())
+	if (!model->isSkeletal())
 	{
-		std::iter_swap(iter, mModels.end() - 1);
-		mModels.pop_back();
+		auto iter = std::find(mModels.begin(), mModels.end(), model);
+
+		if (iter != mModels.end())
+		{
+			std::iter_swap(iter, mModels.end() - 1);
+			mModels.pop_back();
+		}
+	}
+
+	else
+	{
+		auto iter = std::find(mSkeletalModels.begin(), mSkeletalModels.end(), (SkeletalModelComponent*)model);
+
+		if (iter != mSkeletalModels.end())
+		{
+			std::iter_swap(iter, mSkeletalModels.end() - 1);
+			mSkeletalModels.pop_back();
+		}
 	}
 }
 
-void Renderer::Draw(class Camera* cam)
+void Renderer::LoadShaders()
+{
+	if(!mShader)
+		mShader = new Shader("shader.vert", "shader.frag");
+	if(!mSkinnedShader)
+		mSkinnedShader = new Shader("skinned.vert", "shader.frag");
+}
+
+void Renderer::Draw()
 {
 	for (ModelComponent* model : mModels)
 	{
-		model->Draw(cam);
+		model->Draw(mShader);
+	}
+
+	for (SkeletalModelComponent* model : mSkeletalModels)
+	{
+		model->Draw(mSkinnedShader);
 	}
 }

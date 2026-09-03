@@ -1,6 +1,7 @@
 #include "Shader.h"
 #include <sstream>
 #include <fstream>
+#include <vector>
 
 #include <SDL3/SDL_log.h>
 #include <glm/gtc/type_ptr.hpp>
@@ -56,6 +57,11 @@ void Shader::SetInt(std::string name, int val)
 void Shader::SetMat4(std::string name, glm::mat4 val)
 {
 	glUniformMatrix4fv(glGetUniformLocation(programID, name.c_str()), 1, GL_FALSE, glm::value_ptr(val));
+}
+
+void Shader::SetMat4(std::string name, void* matrices, size_t size)
+{
+	glUniformMatrix4fv(glGetUniformLocation(programID, name.c_str()), size, GL_FALSE, (const GLfloat*) matrices);
 }
 
 std::string Shader::LoadShaderFile(std::string path)

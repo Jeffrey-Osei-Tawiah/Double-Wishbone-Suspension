@@ -13,6 +13,7 @@ public:
 	void SetFloat(std::string name, float val);
 	void SetInt(std::string name, int val);
 	void SetMat4(std::string name, glm::mat4 val);
+	void SetMat4(std::string name, void* matrices, size_t size);
 
 private:
 	std::string LoadShaderFile(std::string path);

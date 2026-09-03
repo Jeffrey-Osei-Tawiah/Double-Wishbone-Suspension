@@ -7,7 +7,9 @@
 
 #include "Actor.h"
 #include "ModelComponent.h"
+#include "SkeletalModelComponent.h"
 #include "Camera.h"
+#include "Model.h"
 
 
 #define FPS 60
@@ -133,6 +135,48 @@ void Game::RemoveActor(Actor* actor)
 	}
 }
 
+Skeleton* Game::GetSkeleton(const std::string& fileName)
+{
+	auto iter = mSkeletons.find(fileName);
+	if (iter != mSkeletons.end())
+	{
+		return iter->second;
+	}
+	else return nullptr;
+}
+
+void Game::AddSkeleton(std::string fileName, Skeleton* skeleton)
+{
+	// Check if not already in list
+	auto iter = mSkeletons.find(fileName);
+	if (iter != mSkeletons.end())return;
+	else
+	{
+		mSkeletons.emplace(fileName, skeleton);
+	}
+}
+
+Animation* Game::GetAnimation(const std::string& fileName)
+{
+	auto iter = mAnimations.find(fileName);
+	if (iter != mAnimations.end())
+	{
+		return iter->second;
+	}
+	else return nullptr;
+}
+
+void Game::AddAnimation(std::string fileName, Animation* animation)
+{
+	// Check if not already in list
+	auto iter = mAnimations.find(fileName);
+	if (iter != mAnimations.end())return;
+	else
+	{
+		mAnimations.emplace(fileName, animation);
+	}
+}
+
 void Game::HandleInput()
 {
 	SDL_Event event;
@@ -215,23 +259,21 @@ void Game::Render()
 	glClearColor(1, 1, 1, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	mRenderer.Draw(cam);
+	mRenderer.Draw();
 
 	SDL_GL_SwapWindow(mWindow);
 }
 
 void Game::LoadData()
 {
+	mRenderer.LoadShaders();
 	glEnable(GL_DEPTH_TEST);
 	SDL_SetWindowRelativeMouseMode(mWindow, true);
 
-	// test
-	Actor* testActor = new Actor();
-	ModelComponent* backpack = new ModelComponent(testActor, "backpack/backpack.obj", "shader.vert", "shader.frag");
-
-	testActor->SetPosition(0, 0, -10.0f);
-
-	cam = new Camera();
+	//Actor* testActor = new Actor();
+	//SkeletalModelComponent* backpack = new SkeletalModelComponent(testActor, "glTF/test.glb");
+	//testActor->SetPosition(0, 0, -10);
+	//testActor->SetScale(glm::vec3(10));
 }
 
 void Game::UnloadData()

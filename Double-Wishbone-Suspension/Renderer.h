@@ -1,16 +1,22 @@
 #pragma once
 #include <vector>
+#include "Shader.h"
 class Renderer
 {
 public:
-	Renderer(){}
+	Renderer();
 	//~Renderer();
 
 	void AddModelComponent(class ModelComponent* model);
 	void RemoveModelComponent(class ModelComponent* model);
 
-	void Draw(class Camera* cam);
+	void LoadShaders();
+
+	void Draw();
 private:
 	std::vector<class ModelComponent*> mModels;
+	std::vector<class SkeletalModelComponent*> mSkeletalModels;
+	Shader* mShader;
+	Shader* mSkinnedShader;
 };
 

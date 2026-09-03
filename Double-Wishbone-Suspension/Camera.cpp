@@ -1,6 +1,9 @@
 #include "Camera.h"
 #include <glm/gtc/matrix_transform.hpp>
 
+
+Camera* Camera::mInstance = NULL;
+
 Camera::Camera()
 	:Actor()
 {
@@ -11,6 +14,16 @@ Camera::Camera()
 	angleX = 0;
 	angleY = 0;
 	mMoveAxis = glm::vec2(0.0f);
+}
+
+Camera* Camera::Instance()
+{
+	if (!mInstance)
+	{
+		mInstance = new Camera();
+	}
+
+	return mInstance;
 }
 
 void Camera::OnMouseMotion(const glm::vec2& motion)
@@ -30,9 +43,13 @@ void Camera::UpdateActor(float deltaTime)
 {
 	angleX += mMouseDelta.x * deltaTime;
 	angleY += mMouseDelta.y * deltaTime;
+
+	// Cap how far you look up and down
 	if (glm::abs(angleY) > 60)
 		angleY = 60 * glm::sign(angleY);
 
+
+	// Create View Matrix
 	SetRotation(glm::angleAxis(glm::radians(angleX), glm::vec3(0, 1, 0)));
 	SetRotation(GetRotation() * glm::angleAxis(glm::radians(angleY), glm::vec3(1, 0, 0)));
 

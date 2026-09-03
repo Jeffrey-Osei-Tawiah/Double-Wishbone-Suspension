@@ -74,12 +74,14 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions);GLEW_STATIC</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\SDL3\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -90,6 +92,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\SDL3\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -100,13 +103,15 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);GLEW_STATIC</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\SDL3\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\lib\Debug\x64;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);opengl32.lib;glew32sd.lib;assimp-vc143-mtd.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -117,6 +122,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\SDL3\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\glew\include;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes\assimp;C:\Users\jeffr\OneDrive\Documents\Code\Double-Wishbone-Suspension\Double-Wishbone-Suspension\Includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -133,6 +139,7 @@
     <ClCompile Include="ModelComponent.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="SkeletalModelComponent.cpp" />
     <ClCompile Include="Source.cpp" />
     <ClCompile Include="stb_image.cpp" />
   </ItemGroup>
@@ -146,11 +153,17 @@
     <ClInclude Include="ModelComponent.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Shader.h" />
-    <ClInclude Include="stb_image.h" />
+    <ClInclude Include="SkeletalModelComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="shader.frag" />
     <None Include="shader.vert" />
+    <None Include="skinned.vert" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Includes\SDL3\VisualC\SDL\SDL.vcxproj">
+      <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

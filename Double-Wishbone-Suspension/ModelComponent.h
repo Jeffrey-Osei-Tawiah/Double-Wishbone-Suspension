@@ -2,22 +2,20 @@
 #include <string>
 
 #include "Component.h"
-#include "Shader.h"
 #include "Model.h"
 class ModelComponent : protected Component
 {
 public:
 	ModelComponent(class Actor* actor,
-		const std::string& modelFileName,
-		const std::string& vertexShaderPath,
-		const std::string& fragmentShaderPath);
+		const std::string& modelFileName);
 
+	bool isSkeletal()const { return mIsSkeletal; }
 	~ModelComponent();
 
-	// TODO: add camera class and use as parameter for Draw()
-	void Draw(class Camera* cam);
+	virtual void Draw(class Shader* shader);
 private:
-	Shader mShader;
 	Model* mModel;
+protected:
+	bool mIsSkeletal = false;
 };
 
