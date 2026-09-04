@@ -11,6 +11,8 @@
 #include "Camera.h"
 #include "Model.h"
 
+#include "Car.h"
+
 
 #define FPS 60
 
@@ -256,7 +258,7 @@ void Game::Update()
 
 void Game::Render()
 {
-	glClearColor(1, 1, 1, 1);
+	glClearColor(0.85, 0.78, 0.80, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	mRenderer.Draw();
@@ -270,10 +272,9 @@ void Game::LoadData()
 	glEnable(GL_DEPTH_TEST);
 	SDL_SetWindowRelativeMouseMode(mWindow, true);
 
-	//Actor* testActor = new Actor();
-	//SkeletalModelComponent* backpack = new SkeletalModelComponent(testActor, "glTF/test.glb");
-	//testActor->SetPosition(0, 0, -10);
-	//testActor->SetScale(glm::vec3(10));
+	formulaCar = new Car(300, 525, glm::radians(-5.f));
+	glm::vec3 camPos = Camera::Instance()->GetPosition();
+	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 2, 12));
 }
 
 void Game::UnloadData()

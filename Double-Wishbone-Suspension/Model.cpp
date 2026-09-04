@@ -5,7 +5,8 @@
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include "Game.h"
-// Helper Functions
+
+// Helper Functions and Classes
 class AssimpGLMHelpers
 {
 public:
@@ -33,8 +34,12 @@ public:
 };
 
 std::vector<Texture>loadedTextures;
-
 unsigned int LoadTextureFromFile(std::string, std::string);
+
+// Some 3d files store the textures internally
+// Write code to deal with that later
+//unsigned int LoadEmbeddedTexture(aiTexture* texture);
+
 Mesh::Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures)
 {
 	this->layout = DEFAULT;
@@ -429,13 +434,13 @@ unsigned int LoadTextureFromFile(std::string path, std::string directory)
 	glBindTexture(GL_TEXTURE_2D, tex);
 
 	int w, h, channels;
-	stbi_set_flip_vertically_on_load(true);
+	//stbi_set_flip_vertically_on_load(true);
 	unsigned char* data = stbi_load(filePath, &w, &h, &channels, 3);
 
 	if (data)
 	{
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 

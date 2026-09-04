@@ -56,5 +56,8 @@ private:
 	std::unordered_map<std::string, class Animation*> mAnimations;
 
 	Renderer mRenderer;
+
+	// Simulation Components
+	class Car* formulaCar;
 };
  

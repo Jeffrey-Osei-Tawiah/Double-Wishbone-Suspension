@@ -58,10 +58,11 @@ void Actor::Update(float deltaTime)
 	{
 		if (mRecomputeModelMatrix)
 		{
-			mModelMatrix = glm::scale(glm::mat4(1.0f), mScale);
-			glm::mat4 rot = glm::mat4_cast(mRotation);
-			mModelMatrix = rot * mModelMatrix;
-			mModelMatrix = glm::translate(mModelMatrix, mPosition);
+			glm::mat4 T = glm::translate(glm::mat4(1.0f), mPosition);
+			glm::mat4 R = glm::mat4_cast(mRotation);
+			glm::mat4 S = glm::scale(glm::mat4(1.0f), mScale);
+
+			mModelMatrix = T * R * S;
 
 			mRecomputeModelMatrix = false;
 		}
@@ -71,10 +72,11 @@ void Actor::Update(float deltaTime)
 
 		if (mRecomputeModelMatrix)
 		{
-			mModelMatrix = glm::scale(glm::mat4(1.0f), mScale);
-			glm::mat4 rot = glm::mat4_cast(mRotation);
-			mModelMatrix = rot * mModelMatrix;
-			mModelMatrix = glm::translate(mModelMatrix, mPosition);
+			glm::mat4 T = glm::translate(glm::mat4(1.0f), mPosition);
+			glm::mat4 R = glm::mat4_cast(mRotation);
+			glm::mat4 S = glm::scale(glm::mat4(1.0f), mScale);
+
+			mModelMatrix = T * R * S;
 
 			mRecomputeModelMatrix = false;
 		}

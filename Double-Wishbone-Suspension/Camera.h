@@ -1,7 +1,7 @@
 #pragma once
 #include "Actor.h"
 
-
+// Create lookat function which takes a position or actor to look at
 class Camera :	public Actor
 {
 private:
