@@ -272,7 +272,7 @@ void Game::LoadData()
 	glEnable(GL_DEPTH_TEST);
 	SDL_SetWindowRelativeMouseMode(mWindow, true);
 
-	formulaCar = new Car(600, 1000, glm::radians(-1.f));
+	formulaCar = new Car(600, 1000, glm::radians(0.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
 	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 2, 12));
 }

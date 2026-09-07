@@ -7,7 +7,7 @@ public:
 
 	// Configure suspensions based on Roll and bump
 	void Roll(float angle);
-	void Bump(float b);
+	void Bump(float distance); // in mm
 
 	void UpdateActor(float deltaTime)override;
 private:
