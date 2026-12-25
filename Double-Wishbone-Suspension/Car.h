@@ -9,15 +9,18 @@ public:
 	void Roll(float angle);
 	void Bump(float distance); // in mm
 
+	float GetLeftTyreCamber()const { return leftTyreCamber; }
+	float GetRightTyreCamber()const { return rightTyreCamber; }
+	float GetScrub()const { return scrub; }
+
 	void UpdateActor(float deltaTime)override;
 private:
+	void ConfigLeftTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2);
+	void ConfigRightTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2);
 	// Configurations of tyres and wishbones relative to car's frame
-	class Actor* tyreL, *tyreR;
-	class Actor* lWishboneL, *lWishboneR;
-	class Actor* uWishboneL, *uWishboneR;
-
-	class Actor* uWishboneAttachment;
-	class Actor* lWishboneAttachment;
+	class Actor *tyreL, *tyreR;
+	class Actor *lWishboneL, *lWishboneR;
+	class Actor *uWishboneL, *uWishboneR;
 
 	// initial configuration
 	glm::vec3 a0_1; //lower wishbone to car attachment
@@ -29,13 +32,18 @@ private:
 	//Input Parameters (in meters and rad)
 	float wishboneDist; // Distance between lower and upper wishbone on car
 	float lWishboneLen; // Length of lower wishbones
-	float tyreCamber; // Initial Camber of tyres
+	float tyreCamber_0; // Initial Camber of tyres
 
 
 	const float tyreWishboneDist = 0.4; // Distance between lower and upper wishbone on tyre in m
 	// Other data calculated from Input Parameters
 	float uWishboneLen;
 	float track;
+
+	// data from roll and bump applications
+	float leftTyreCamber;
+	float rightTyreCamber;
+	float scrub;
 	glm::vec2 rAxis; // point on roll Axis
 };
 

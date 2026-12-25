@@ -7,10 +7,11 @@ glm::vec2 LineIntersect(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2, 
 
 // in mm and rad
 Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
-	:Actor(), wishboneDist(wishboneDist * 0.001), lWishboneLen(lWishboneLen * 0.001), tyreCamber(tyreCamber)
+	:Actor(), wishboneDist(wishboneDist * 0.001), lWishboneLen(lWishboneLen * 0.001), tyreCamber_0(tyreCamber),
+	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0)
 {
-	float x = this->lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber);
-	float y = (tyreWishboneDist * glm::cos(tyreCamber) - this->wishboneDist);
+	float x = this->lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber_0);
+	float y = (tyreWishboneDist * glm::cos(tyreCamber_0) - this->wishboneDist);
 	this->uWishboneLen = glm::sqrt(x * x + y * y);
 
 	lWishboneL = new Actor();
@@ -42,11 +43,11 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	glm::vec3 tyreAttachment = glm::vec3(this->lWishboneLen, 0, 0);
 	tyreL = new Actor();
 	tyreL->SetPosition(lWishboneL->GetPosition() + tyreAttachment);
-	tyreL->SetRotation(glm::angleAxis(-tyreCamber, glm::vec3(0, 0, 1)));
+	tyreL->SetRotation(glm::angleAxis(-tyreCamber_0, glm::vec3(0, 0, 1)));
 
 	tyreR = new Actor();
 	tyreR->SetPosition(lWishboneR->GetPosition() - tyreAttachment);
-	glm::quat rotation = glm::angleAxis(tyreCamber, glm::vec3(0, 0, 1)) * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0));
+	glm::quat rotation = glm::angleAxis(tyreCamber_0, glm::vec3(0, 0, 1)) * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0));
 	tyreR->SetRotation(rotation);
 
 
@@ -57,6 +58,7 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 
 	glm::vec2 c1 = LineIntersect(a0_1, a0_2, b0_1, b0_2);
 	rAxis_0 = glm::vec2(0, c1.y);
+	rAxis = rAxis_0;
 
 	// Calculate TrackWidth
 	track = (this->lWishboneLen + 0.6) * 2;
@@ -84,7 +86,7 @@ void Car::Roll(float angle)
 	float tyreWidth = (track / 2) - a2.x;
 	glm::vec3 ground = glm::vec3(track / 2, 0, a0_1.z);
 
- 	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen) + tyreWidth, ground, a2.y/glm::cos(tyreCamber), ground + glm::vec3(glm::sin(tyreCamber), glm::cos(tyreCamber), 0) * a2.y), a2.z);
+ 	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen) + tyreWidth, ground, a2.y/glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(tyreCamber_0), glm::cos(tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
 	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2) , b2.z);
@@ -92,17 +94,7 @@ void Car::Roll(float angle)
 	// Calculate center of rotation
 	glm::vec2 c0 = LineIntersect(a1, a2, b1, b2);
 
-
-	lWishboneL->SetPosition(a1);
-	uWishboneL->SetPosition(b1);
-	lWishboneL->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
-	uWishboneL->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
-
-	glm::quat tyreRot = glm::angleAxis(-glm::atan((b2.x - a2.x) / (b2.y - a2.y)), glm::vec3(0, 0, 1));
-	glm::vec3 tyrePos = a2;
-	tyrePos = tyreRot * (tyrePos - ground) + ground;
-	tyreL->SetPosition(tyrePos);
-	tyreL->SetRotation(tyreRot);
+	ConfigLeftTyre(a1, a2, b1, b2);
 
 	// Calculate for right suspension
 	a1 = a0_1;
@@ -119,7 +111,7 @@ void Car::Roll(float angle)
 	b1 = (glm::angleAxis(angle, glm::vec3(0, 0, 1)) * (b1 - glm::vec3(rAxis_0, 0))) + glm::vec3(rAxis_0, 0);
 	ground.x *= -1;
 	
-	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber), ground + glm::vec3(glm::sin(-tyreCamber), glm::cos(-tyreCamber), 0) * a2.y), a2.z);
+	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(-tyreCamber_0), glm::cos(-tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
 	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2), b2.z);
@@ -128,19 +120,7 @@ void Car::Roll(float angle)
 	glm::vec2 c1 = LineIntersect(a1, a2, b1, b2);
 	rAxis = (c0 + c1) * 0.5f;
 
-
-	lWishboneR->SetPosition(a1);
-	uWishboneR->SetPosition(b1);
-	lWishboneR->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
-	uWishboneR->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
-
-	tyreRot = glm::angleAxis(-glm::atan((b2.x - a2.x) / (b2.y - a2.y)), glm::vec3(0, 0, 1));
-	tyrePos = a2;
-	tyrePos = tyreRot * (tyrePos - ground) + ground;
-	tyreR->SetPosition(tyrePos);
-	tyreR->SetRotation(tyreRot * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0)));
-
-
+	ConfigRightTyre(a1, a2, b1, b2);
 
 	// Rotate car body for cool effect
 	glm::vec3 carPos = glm::vec3(0);
@@ -162,7 +142,7 @@ void Car::Bump(float distance)
 	float tyreWidth = (track / 2) - a2.x;
 	glm::vec3 ground = glm::vec3(track / 2, 0, a0_1.z);
 
-	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber), ground + glm::vec3(glm::sin(tyreCamber), glm::cos(tyreCamber), 0) * a2.y), a2.z);
+	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(tyreCamber_0), glm::cos(tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
 	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2), b2.z);
@@ -170,17 +150,7 @@ void Car::Bump(float distance)
 	// Calculate center of rotation
 	//glm::vec2 c0 = LineIntersect(a1, a2, b1, b2);
 
-
-	lWishboneL->SetPosition(a1);
-	uWishboneL->SetPosition(b1);
-	lWishboneL->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
-	uWishboneL->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
-
-	glm::quat tyreRot = glm::angleAxis(-glm::atan((b2.x - a2.x) / (b2.y - a2.y)), glm::vec3(0, 0, 1));
-	glm::vec3 tyrePos = a2;
-	tyrePos = tyreRot * (tyrePos - ground) + ground;
-	tyreL->SetPosition(tyrePos);
-	tyreL->SetRotation(tyreRot);
+	ConfigLeftTyre(a1, a2, b1, b2);
 
 	// Calculate for right suspension
 	a1 = a0_1;
@@ -197,7 +167,7 @@ void Car::Bump(float distance)
 	b1.y -= distance * 0.001;
 	ground.x *= -1;
 
-	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber), ground + glm::vec3(glm::sin(-tyreCamber), glm::cos(-tyreCamber), 0) * a2.y), a2.z);
+	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(-tyreCamber_0), glm::cos(-tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
 	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2), b2.z);
@@ -206,24 +176,15 @@ void Car::Bump(float distance)
 	//glm::vec2 c1 = LineIntersect(a1, a2, b1, b2);
 	//rAxis = (c0 + c1) * 0.5f;
 
+	ConfigRightTyre(a1, a2, b1, b2);
 
-	lWishboneR->SetPosition(a1);
-	uWishboneR->SetPosition(b1);
-	lWishboneR->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
-	uWishboneR->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
-
-	tyreRot = glm::angleAxis(-glm::atan((b2.x - a2.x) / (b2.y - a2.y)), glm::vec3(0, 0, 1));
-	tyrePos = a2;
-	tyrePos = tyreRot * (tyrePos - ground) + ground;
-	tyreR->SetPosition(tyrePos);
-	tyreR->SetRotation(tyreRot * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0)));
-
-	//TODO:	Calculate Scrub of each tyre
-
+	//TODO:	Calculate Scrub
+	// scrub is the same for each tyre in this scenario
+	scrub = tyreR->GetPosition().x - a2.x;
 
 	// Displace car for cool effect
 	glm::vec3 carPos = glm::vec3(0);
-	carPos.y -= distance * 0.001;
+	carPos.y -= distance * 0.001f;
 	this->SetPosition(carPos);
 }
 
@@ -231,22 +192,46 @@ void Car::Bump(float distance)
 
 void Car::UpdateActor(float deltaTime)
 {
-	static float time = 0;
-	static float logTimer = 0;
-	time += deltaTime;
-	logTimer += deltaTime;
-	//float rollAngle = glm::radians(5.f);
-	float displacement = 150;
-
-	//Roll(rollAngle * glm::cos(time));
-	Bump(displacement * glm::cos(time));
-
-	if (logTimer > .5)
-	{
-		//SDL_Log("Roll axis pos: (%.2f, %.2f)\n", rAxis.x, rAxis.y);
-		logTimer = 0;
-	}
+	Actor::UpdateActor(deltaTime);
 }
+
+void Car::ConfigLeftTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2)
+{
+	glm::vec3 ground = glm::vec3(track / 2, 0, a0_1.z);
+
+	leftTyreCamber = glm::atan((b2.x - a2.x) / (b2.y - a2.y));
+
+	lWishboneL->SetPosition(a1);
+	uWishboneL->SetPosition(b1);
+	lWishboneL->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
+	uWishboneL->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
+
+	glm::quat tyreRot = glm::angleAxis(-leftTyreCamber, glm::vec3(0, 0, 1));
+	glm::vec3 tyrePos = a2;
+	tyrePos = tyreRot * (tyrePos - ground) + ground;
+	tyreL->SetPosition(tyrePos);
+	tyreL->SetRotation(tyreRot);
+}
+
+void Car::ConfigRightTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2)
+{
+	glm::vec3 ground = glm::vec3(-track / 2, 0, a0_1.z);
+
+	rightTyreCamber = -glm::atan((b2.x - a2.x) / (b2.y - a2.y));
+
+	lWishboneR->SetPosition(a1);
+	uWishboneR->SetPosition(b1);
+	lWishboneR->SetRotation(glm::angleAxis(glm::atan((a2.y - a1.y) / (a2.x - a1.x)), glm::vec3(0, 0, 1)));
+	uWishboneR->SetRotation(glm::angleAxis(glm::atan((b2.y - b1.y) / (b2.x - b1.x)), glm::vec3(0, 0, 1)));
+
+	glm::quat tyreRot = glm::angleAxis(rightTyreCamber, glm::vec3(0, 0, 1));
+	glm::vec3 tyrePos = a2;
+	tyrePos = tyreRot * (tyrePos - ground) + ground;
+	tyreR->SetPosition(tyrePos);
+	tyreR->SetRotation(tyreRot * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0)));
+}
+
+
 
 glm::vec2 CircleIntersect(glm::vec2 p1, float r1, glm::vec2 p2, float r2, glm::vec2 prevSol)
 {

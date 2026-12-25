@@ -12,6 +12,7 @@
 #include "Model.h"
 
 #include "Car.h"
+#include "GroundPlane.h"
 
 
 #define FPS 60
@@ -254,6 +255,23 @@ void Game::Update()
 			iter--;
 		}
 	}
+
+	// Temp
+	// Update Car and log data
+	timer += deltaTime;
+	logTimer += deltaTime;
+
+	float rollAngle = glm::radians(5.0f) * glm::cos(timer);
+	formulaCar->Roll(rollAngle);
+
+	if (logTimer > 1.0f)
+	{
+		SDL_Log("Roll Applied: %.1f\n", glm::degrees(rollAngle));
+		SDL_Log("Right Tyre Camber : %.1f, Left Tyre Camber : %.1f\n",
+			glm::degrees(formulaCar->GetRightTyreCamber()), glm::degrees(formulaCar->GetLeftTyreCamber()));
+
+		logTimer = 0;
+	}
 }
 
 void Game::Render()
@@ -275,6 +293,8 @@ void Game::LoadData()
 	formulaCar = new Car(600, 1000, glm::radians(0.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
 	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 2, 12));
+
+	ground = new GroundPlane(glm::vec3(0));
 }
 
 void Game::UnloadData()
