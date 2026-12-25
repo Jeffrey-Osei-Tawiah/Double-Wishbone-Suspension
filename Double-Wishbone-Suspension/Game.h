@@ -60,7 +60,7 @@ private:
 	// Simulation Components
 	class Car* formulaCar;
 	class GroundPlane* ground;
-	float timer = 0; // time since game began in seconds
-	float logTimer = 0; 
+	//float timer = 0; // time since game began in seconds
+	//float logTimer = 0; 
 };
  

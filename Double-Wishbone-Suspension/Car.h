@@ -13,6 +13,10 @@ public:
 	float GetRightTyreCamber()const { return rightTyreCamber; }
 	float GetScrub()const { return scrub; }
 
+	float GetTime() const { return mTime; }
+	float GetAmplitude() const { return mAmplitude; } // in meters
+	bool isBumpEnabled() const { return mEnableBump; }
+
 	void UpdateActor(float deltaTime)override;
 private:
 	void ConfigLeftTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2);
@@ -45,5 +49,13 @@ private:
 	float rightTyreCamber;
 	float scrub;
 	glm::vec2 rAxis; // point on roll Axis
+
+
+	// Inputs and input data
+	bool mEnableBump = true;
+	float mTime;
+	float mAmplitude; // in meters
+	float mWaveLength;
+	float mSpeed;
 };
 

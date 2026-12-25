@@ -258,11 +258,14 @@ void Game::Update()
 
 	// Temp
 	// Update Car and log data
-	timer += deltaTime;
-	logTimer += deltaTime;
+	//timer += deltaTime;
+	//logTimer += deltaTime;
 
-	float rollAngle = glm::radians(5.0f) * glm::cos(timer);
-	formulaCar->Roll(rollAngle);
+	//float rollAngle = glm::radians(5.0f) * glm::cos(timer);
+	//formulaCar->Roll(rollAngle);
+
+	//float bump = 200 * glm::cos(timer);
+	//formulaCar->Bump(bump);
 
 	//if (logTimer > 1.0f)
 	//{
@@ -279,6 +282,7 @@ void Game::Render()
 	glClearColor(0.85, 0.78, 0.80, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	mRenderer.Draw();

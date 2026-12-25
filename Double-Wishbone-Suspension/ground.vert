@@ -4,13 +4,24 @@ layout(location = 1) in vec3 aNormal;
 
 
 out vec2 vPos;
+out float depth;
 
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 
+uniform float uTime;
+uniform float uAmplitude;
+const float wavelength = 5.0;
+const float speed = 1.0;
+const vec3 dir = vec3(0, 0, 1);
+
 void main()
 {
 	vPos = vec2(aPos.x, aPos.z);
-	gl_Position = projection * view * model * vec4(aPos, 1.0f);
+	float k = 6.28318 / wavelength;
+    float y = uAmplitude * sin(k * (dot(aPos, dir) - speed * uTime));
+
+	depth = ((uAmplitude + y) / (2 *uAmplitude));
+	gl_Position = projection * view * model * vec4(aPos.x, y, aPos.z, 1.0f);
 }

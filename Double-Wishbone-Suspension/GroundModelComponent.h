@@ -3,7 +3,7 @@
 class GroundModelComponent : public ModelComponent
 {
 public:
-	GroundModelComponent(class Actor* actor, const std::string& modelFileName);
+	GroundModelComponent(class Actor* actor, const std::string& modelFileName, class Car* car);
 	void Draw(class Shader* shader) override;
 
 	void SetCellSize(const float cellSize) { mCellSize = cellSize; }
@@ -12,5 +12,6 @@ public:
 private:
 	float mCellSize;
 	glm::vec2 mOffset;
+	class Car* mCar;
 };
 

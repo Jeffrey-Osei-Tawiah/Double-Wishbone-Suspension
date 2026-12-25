@@ -1,12 +1,13 @@
 #include "GroundPlane.h"
 #include "GroundModelComponent.h"
+#include "Car.h"
 
-GroundPlane::GroundPlane(Actor* car)
-	:mCar(car)
+GroundPlane::GroundPlane(Car* car)
+	:mCar(car), mOffset(glm::vec2(0)), mCellSize(1.5f)
 {
-	SetPosition(car->GetPosition() - glm::vec3(0, 0.2, 0));
-	mPlane = new GroundModelComponent(this, "Assets/ground.obj");
-	mPlane->SetCellSize(2.0f);
+	SetPosition(car->GetPosition() - glm::vec3(25, 0.2, 0));
+	mPlane = new GroundModelComponent(this, "Assets/ground.obj", mCar);
+	mPlane->SetCellSize(mCellSize);
 }
 
 void GroundPlane::UpdateActor(float deltaTime)
