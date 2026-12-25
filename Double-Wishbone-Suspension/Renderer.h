@@ -16,7 +16,9 @@ public:
 private:
 	std::vector<class ModelComponent*> mModels;
 	std::vector<class SkeletalModelComponent*> mSkeletalModels;
+	std::vector<class GroundModelComponent*> mGroundModels;
 	Shader* mShader;
 	Shader* mSkinnedShader;
+	Shader* mGroundShader;
 };
 

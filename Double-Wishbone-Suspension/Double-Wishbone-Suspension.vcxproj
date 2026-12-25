@@ -136,6 +136,7 @@
     <ClCompile Include="Command.cpp" />
     <ClCompile Include="Component.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="GroundModelComponent.cpp" />
     <ClCompile Include="GroundPlane.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="ModelComponent.cpp" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Command.h" />
     <ClInclude Include="Component.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="GroundModelComponent.h" />
     <ClInclude Include="GroundPlane.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="ModelComponent.h" />
@@ -160,6 +162,8 @@
     <ClInclude Include="SkeletalModelComponent.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="ground.frag" />
+    <None Include="ground.vert" />
     <None Include="shader.frag" />
     <None Include="shader.vert" />
     <None Include="skinned.vert" />

@@ -264,20 +264,22 @@ void Game::Update()
 	float rollAngle = glm::radians(5.0f) * glm::cos(timer);
 	formulaCar->Roll(rollAngle);
 
-	if (logTimer > 1.0f)
-	{
-		SDL_Log("Roll Applied: %.1f\n", glm::degrees(rollAngle));
-		SDL_Log("Right Tyre Camber : %.1f, Left Tyre Camber : %.1f\n",
-			glm::degrees(formulaCar->GetRightTyreCamber()), glm::degrees(formulaCar->GetLeftTyreCamber()));
+	//if (logTimer > 1.0f)
+	//{
+	//	SDL_Log("Roll Applied: %.1f\n", glm::degrees(rollAngle));
+	//	SDL_Log("Right Tyre Camber : %.1f, Left Tyre Camber : %.1f\n",
+	//		glm::degrees(formulaCar->GetRightTyreCamber()), glm::degrees(formulaCar->GetLeftTyreCamber()));
 
-		logTimer = 0;
-	}
+	//	logTimer = 0;
+	//}
 }
 
 void Game::Render()
 {
 	glClearColor(0.85, 0.78, 0.80, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	mRenderer.Draw();
 
@@ -292,9 +294,10 @@ void Game::LoadData()
 
 	formulaCar = new Car(600, 1000, glm::radians(0.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
-	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 2, 12));
+	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 4, 12));
 
-	ground = new GroundPlane(glm::vec3(0));
+	ground = new GroundPlane(formulaCar);
+	ground->SetScale(glm::vec3(2));
 }
 
 void Game::UnloadData()

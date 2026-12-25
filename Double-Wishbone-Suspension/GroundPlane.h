@@ -4,11 +4,13 @@
 class GroundPlane : public Actor
 {
 public:
-	GroundPlane(glm::vec3 position);
-	void UpdateBoundaries();
+	GroundPlane(Actor* car);
 	void UpdateActor(float deltaTime)override;
 private:
-	// Ground actor matrix
-	Actor* mPanels[3][3];
+	float mCellSize = 2.0f;
+	glm::vec2 mOffset;
+
+	class GroundModelComponent* mPlane;
+	class Actor* mCar;
 };
 

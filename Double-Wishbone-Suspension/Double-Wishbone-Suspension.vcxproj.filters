@@ -57,6 +57,9 @@
     <ClCompile Include="GroundPlane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="GroundModelComponent.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Actor.h">
@@ -95,10 +98,15 @@
     <ClInclude Include="GroundPlane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="GroundModelComponent.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shader.frag" />
     <None Include="shader.vert" />
     <None Include="skinned.vert" />
+    <None Include="ground.vert" />
+    <None Include="ground.frag" />
   </ItemGroup>
 </Project>

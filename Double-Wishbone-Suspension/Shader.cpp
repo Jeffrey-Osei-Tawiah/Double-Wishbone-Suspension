@@ -64,6 +64,11 @@ void Shader::SetMat4(std::string name, void* matrices, size_t size)
 	glUniformMatrix4fv(glGetUniformLocation(programID, name.c_str()), size, GL_FALSE, (const GLfloat*) matrices);
 }
 
+void Shader::SetVec2(std::string name, glm::vec2 val)
+{
+	glUniform2fv(glGetUniformLocation(programID, name.c_str()), 1, glm::value_ptr(val));
+}
+
 std::string Shader::LoadShaderFile(std::string path)
 {
 	std::ifstream file(path);

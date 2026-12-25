@@ -4,9 +4,8 @@
 #include "Game.h"
 
 SkeletalModelComponent::SkeletalModelComponent(Actor* actor, const std::string& modelFileName)
-	:ModelComponent(actor, modelFileName), mPalette(), mAnimation(nullptr), mAnimPlayRate(0), mAnimTime(0)
+	:ModelComponent(actor, modelFileName, true), mPalette(), mAnimation(nullptr), mAnimPlayRate(0), mAnimTime(0)
 {
-	mIsSkeletal = true;
 	mSkeleton = Game::Instance()->GetSkeleton(modelFileName);
 }
 

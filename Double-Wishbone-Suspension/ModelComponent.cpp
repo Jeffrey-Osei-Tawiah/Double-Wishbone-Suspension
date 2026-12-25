@@ -6,9 +6,11 @@
 
 #include "Shader.h"
 
-ModelComponent::ModelComponent(Actor* actor, const std::string& modelFileName)
+ModelComponent::ModelComponent(Actor* actor, const std::string& modelFileName, bool isSkeletal, bool isGround)
 	:Component(actor, 100)
 {
+	mIsSkeletal = isSkeletal;
+	mIsGround = isGround;
 	mModel = new Model(modelFileName);
 	Game::Instance()->GetRenderer().AddModelComponent(this);
 }
