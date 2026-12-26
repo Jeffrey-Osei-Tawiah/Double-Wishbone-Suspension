@@ -279,7 +279,7 @@ void Game::Update()
 
 void Game::Render()
 {
-	glClearColor(0.85, 0.78, 0.80, 1);
+	glClearColor(0.28, 0.94, 0.96, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
 	glEnable(GL_DEPTH_TEST);

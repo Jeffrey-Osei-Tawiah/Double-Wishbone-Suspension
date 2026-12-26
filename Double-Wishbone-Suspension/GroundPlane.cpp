@@ -3,7 +3,7 @@
 #include "Car.h"
 
 GroundPlane::GroundPlane(Car* car)
-	:mCar(car), mOffset(glm::vec2(0)), mCellSize(1.5f)
+	:mCar(car), mOffset(glm::vec2(0)), mCellSize(2.f)
 {
 	SetPosition(car->GetPosition() - glm::vec3(25, 0.2, 0));
 	mPlane = new GroundModelComponent(this, "Assets/ground.obj", mCar);
@@ -12,7 +12,8 @@ GroundPlane::GroundPlane(Car* car)
 
 void GroundPlane::UpdateActor(float deltaTime)
 {
-	mOffset += glm::vec2(0, 5) * deltaTime;
+	glm::vec2 axis = mCar->GetInputAxis();
+	mOffset += ((axis * 3.0f) + glm::vec2(0, 18)) * deltaTime;
 	mOffset = glm::mod(mOffset, mCellSize);
 	mPlane->SetOffset(mOffset);
 }

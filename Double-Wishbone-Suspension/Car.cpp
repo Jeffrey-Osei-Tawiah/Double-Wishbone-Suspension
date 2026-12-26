@@ -8,7 +8,8 @@ glm::vec2 LineIntersect(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2, 
 // in mm and rad
 Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	:Actor(), wishboneDist(wishboneDist * 0.001), lWishboneLen(lWishboneLen * 0.001), tyreCamber_0(tyreCamber),
-	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0), mAmplitude(0.2), mSpeed(1), mWaveLength(5)
+	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0), mAmplitude(0.1), mBumpSpeed(8), mWaveLength(5),
+	mInputAxis(glm::vec2(0)), mMaxRollAngle(glm::radians(2.0f)), mRollAngle(0), mTime(0)
 {
 	float x = this->lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber_0);
 	float y = (tyreWishboneDist * glm::cos(tyreCamber_0) - this->wishboneDist);
@@ -127,6 +128,15 @@ void Car::Roll(float angle)
 	carPos = (glm::angleAxis(angle, glm::vec3(0, 0, 1)) * (carPos - glm::vec3(rAxis_0, 0))) + glm::vec3(rAxis_0, 0);
 	this->SetPosition(carPos);
 	this->SetRotation(glm::angleAxis(angle, glm::vec3(0, 0, 1)));
+
+	glm::quat rot = tyreR->GetRotation();
+	float tyreRot = (angle / glm::radians(5.f)) * glm::radians(15.0f);
+	rot = glm::angleAxis(tyreRot, glm::vec3(0, 1, 0)) * rot;
+	tyreR->SetRotation(rot);
+
+	rot = tyreL->GetRotation();
+	rot = glm::angleAxis(tyreRot, glm::vec3(0, 1, 0)) * rot;
+	tyreL->SetRotation(rot);
 }
 
 void Car::Bump(float distance)
@@ -207,11 +217,31 @@ void Car::Bump(float distance)
 void Car::UpdateActor(float deltaTime)
 {
 	mTime += deltaTime;
+
 	if (mEnableBump)
 	{
-		Bump(mAmplitude * 1000.0f * glm::sin((6.28318f / mWaveLength) - mSpeed * mTime));
+		Bump(mAmplitude * 1000.0f * glm::sin(((6.28318f / mWaveLength) + uWishboneL->GetPosition().z) - mBumpSpeed * mTime));
+	}
+	else if (mInputAxis.x != 0)
+	{
+		mEnableBump = false;
+		mRollAngle += mMaxRollAngle * mInputAxis.x * deltaTime * 2;
+		mRollAngle = mInputAxis.x * glm::min(glm::abs(mRollAngle), mMaxRollAngle);
+
+		Roll(mRollAngle);
+	}
+	else
+	{
+		mRollAngle = 0;
+		Roll(mRollAngle);
 	}
 	Actor::UpdateActor(deltaTime);
+}
+
+void Car::ActorInput(const glm::vec2& movementAxis)
+{
+	if(!mEnableBump)
+		mInputAxis = movementAxis;
 }
 
 void Car::ConfigLeftTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2)

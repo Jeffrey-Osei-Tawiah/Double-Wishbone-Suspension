@@ -15,9 +15,13 @@ public:
 
 	float GetTime() const { return mTime; }
 	float GetAmplitude() const { return mAmplitude; } // in meters
+	float GetBumpSpeed() const { return mBumpSpeed; } 
 	bool isBumpEnabled() const { return mEnableBump; }
 
+	glm::vec2 GetInputAxis() const { return mInputAxis; }
+
 	void UpdateActor(float deltaTime)override;
+	void ActorInput(const glm::vec2& movementAxis)override;
 private:
 	void ConfigLeftTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2);
 	void ConfigRightTyre(glm::vec3 a1, glm::vec3 a2, glm::vec3 b1, glm::vec3 b2);
@@ -56,6 +60,10 @@ private:
 	float mTime;
 	float mAmplitude; // in meters
 	float mWaveLength;
-	float mSpeed;
+	float mBumpSpeed;
+
+	glm::vec2 mInputAxis;
+	float mMaxRollAngle;
+	float mRollAngle;
 };
 

@@ -36,7 +36,7 @@ void Camera::OnMouseMotion(const glm::vec2& motion)
 
 void Camera::ActorInput(const glm::vec2& movementAxis)
 {
-	mMoveAxis = movementAxis;
+	//mMoveAxis = movementAxis;
 }
 
 void Camera::UpdateActor(float deltaTime)

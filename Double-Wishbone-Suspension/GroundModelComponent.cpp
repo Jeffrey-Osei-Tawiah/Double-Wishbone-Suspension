@@ -18,5 +18,7 @@ void GroundModelComponent::Draw(Shader* shader)
 		shader->SetFloat("uAmplitude", mCar->GetAmplitude() / 2.0f);
 	else shader->SetFloat("uAmplitude", 0);
 
+	shader->SetFloat("uSpeed", mCar->GetBumpSpeed());
+
 	ModelComponent::Draw(shader);
 }
