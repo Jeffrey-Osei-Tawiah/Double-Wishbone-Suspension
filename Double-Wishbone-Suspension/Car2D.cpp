@@ -4,7 +4,8 @@
 #include "Car.h"
 
 Car2D::Car2D(Car* car)
-    :UIScreen(), mCar(car), mBumpAmplitude(0), mDelay(0), mRollApplied(0)
+    :UIScreen(), mCar(car), mBumpAmplitude(0), mDelay(0), mRollApplied(0), mBumpAnimEnabled(false), mSteeringEnabled(true),
+    inputRoll(0), inputBump(0)
 {
     mInitialCamber = glm::degrees(mCar->GetInitialCamber());
 }
@@ -13,7 +14,7 @@ void Car2D::Update(float deltaTime)
 {
     UpdateSuspensionOutputs(deltaTime);
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(400, 450));
+    ImGui::SetNextWindowSize(ImVec2(380, 400));
     if (ImGui::Begin("Suspension Data"), &isOpened)
     {
         if (ImGui::TreeNode("Suspension Configuration"))
@@ -26,17 +27,43 @@ void Car2D::Update(float deltaTime)
 
         if (ImGui::TreeNode("Input"))
         {
-            ImGui::Checkbox("Bump Animation", &mBumpEnabled);
-            mCar->EnableBump(mBumpEnabled);
+            ImGui::Checkbox("Bump Animation", &mBumpAnimEnabled);
+            mCar->EnableBumpAnimation(mBumpAnimEnabled); ImGui::SameLine(200);
+            ImGui::Checkbox("Enable Steering", &mSteeringEnabled);
+            mCar->EnableSteering(mSteeringEnabled);
+
+            ImGui::PushItemWidth(50);
+            ImGui::DragFloat("Apply Roll", &inputRoll, 0.1, -4.0f, 4, "%.2f", ImGuiSliderFlags_AlwaysClamp); ImGui::SameLine(200);
+            ImGui::PopItemWidth();
+            if (ImGui::Button("Apply##1"))
+            {
+                if (!(mSteeringEnabled || mBumpAnimEnabled))
+                {
+                    mCar->Roll(glm::radians(inputRoll));
+                    mRollApplied = inputRoll;
+                }
+            }
+
+            ImGui::PushItemWidth(50);
+            ImGui::DragInt("Apply Bump", &inputBump, 1, -100, 100, "%3d cm", ImGuiSliderFlags_AlwaysClamp); ImGui::SameLine(200);
+            ImGui::PopItemWidth();
+            if (ImGui::Button("Apply##2"))
+            {
+                if (!(mSteeringEnabled || mBumpAnimEnabled))
+                {
+                    mCar->Bump(inputBump);
+                    mBumpAmplitude = inputBump / 1000.0f;
+                }
+            }
 
             ImGui::TreePop();
             ImGui::Spacing();
         }
         ImGui::Text("Bump Applied: %2d mm", (int)(mBumpAmplitude * 1000.0f)); ImGui::SameLine(200);
-        ImGui::Text("Scrub: %2d mm", (int)(mScrub * 1000.0f));
+        ImGui::Text("Scrub: %.2f mm", (mScrub * 1000.0f));
         ImGui::Text("Roll Applied: %2d degrees", (int)mRollApplied);
-        ImGui::Text("Right Camber: %2d degrees", (int)glm::round(lTyreCamber)); ImGui::SameLine(200);
-        ImGui::Text("Left Camber: %2d degrees", (int)glm::round(rTyreCamber));
+        ImGui::Text("Right Camber: %.1f degrees", lTyreCamber); ImGui::SameLine(200);
+        ImGui::Text("Left Camber: %.1f degrees", rTyreCamber);
         ImGui::Text("Roll Axis: (%.2f , %.2f)", mRollAxis.x, mRollAxis.y);
 
         ImVec2 canvas_p0 = ImGui::GetCursorScreenPos();      // ImDrawList API uses screen coordinates!
@@ -92,7 +119,7 @@ void Car2D::UpdateSuspensionGeometry()
     lc = mCar->GetLeftSuspensionConfig();
     rc = mCar->GetRightSuspensionConfig();
     glm::vec2 rollAxis = mCar->GetRollAxis();
-    float scale = 100.0f;
+    float scale = 80.0f;
 
     Car::SuspensionConfig lcTyre;
     Car::SuspensionConfig rcTyre;

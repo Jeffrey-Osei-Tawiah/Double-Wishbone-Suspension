@@ -33,7 +33,7 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	pos = GetModelMatrix() * glm::vec4(-0.4, 0.64, 4.3, 1.0);
 	lWishboneR->SetPosition(pos.x, pos.y, pos.z);
 	lWishboneR->SetScale(-this->lWishboneLen, 1, 1);
-	
+
 	uWishboneR = new Actor();
 	pos = GetModelMatrix() * glm::vec4(-0.4, 0.64 + (this->wishboneDist), 4.3, 1.0);
 	uWishboneR->SetPosition(pos.x, pos.y, pos.z);
@@ -88,6 +88,7 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 
 void Car::Roll(float angle)
 {
+	angle *= -1;
 	glm::vec3 a1 = initialConfig.a1;
 	glm::vec3 a2 = initialConfig.a2;
 	glm::vec3 b1 = initialConfig.b1;
@@ -98,10 +99,10 @@ void Car::Roll(float angle)
 	float tyreWidth = (track / 2) - a2.x;
 	glm::vec3 ground = glm::vec3(track / 2, 0, initialConfig.a1.z);
 
- 	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen) + tyreWidth, ground, a2.y/glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(tyreCamber_0), glm::cos(tyreCamber_0), 0) * a2.y), a2.z);
+	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(tyreCamber_0), glm::cos(tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
-	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2) , b2.z);
+	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2), b2.z);
 
 	// Calculate center of rotation
 	glm::vec2 c0 = LineIntersect(a1, a2, b1, b2);
@@ -126,7 +127,7 @@ void Car::Roll(float angle)
 	a1 = (glm::angleAxis(angle, glm::vec3(0, 0, 1)) * (a1 - glm::vec3(rAxis_0, 0))) + glm::vec3(rAxis_0, 0);
 	b1 = (glm::angleAxis(angle, glm::vec3(0, 0, 1)) * (b1 - glm::vec3(rAxis_0, 0))) + glm::vec3(rAxis_0, 0);
 	ground.x *= -1;
-	
+
 	a2 = glm::vec3(CircleIntersect(a1, (lWishboneLen)+tyreWidth, ground, a2.y / glm::cos(tyreCamber_0), ground + glm::vec3(glm::sin(-tyreCamber_0), glm::cos(-tyreCamber_0), 0) * a2.y), a2.z);
 	a2 -= (a2 - a1) * glm::inversesqrt(glm::dot(a2 - a1, a2 - a1)) * tyreWidth;
 
@@ -160,6 +161,8 @@ void Car::Roll(float angle)
 
 void Car::Bump(float distance)
 {
+	mBumpAmplitude = distance / 1000.0f; // in meters
+
 	glm::vec3 a1 = initialConfig.a1;
 	glm::vec3 a2 = initialConfig.a2;
 	glm::vec3 b1 = initialConfig.b1;
@@ -178,7 +181,7 @@ void Car::Bump(float distance)
 
 	// Change reference frame so that car remains stationary
 	// adjust value for how much car moves
-	
+
 	//a1.y += distance * 0.001f;
 	//b1.y += distance * 0.001f;
 	//a2.y += distance * 0.001f;
@@ -192,6 +195,9 @@ void Car::Bump(float distance)
 	lConfig.b1 = b1;
 	lConfig.a2 = a2;
 	lConfig.b2 = b2;
+
+	// scrub is the same for each tyre in this scenario
+	scrub = initialConfig.a2.x - a2.x;
 
 	// Calculate for right suspension
 	a1 = initialConfig.a1;
@@ -228,10 +234,6 @@ void Car::Bump(float distance)
 	rConfig.a2 = a2;
 	rConfig.b2 = b2;
 
-	//TODO:	Calculate Scrub
-	// scrub is the same for each tyre in this scenario
-	scrub = tyreR->GetPosition().x - a2.x;
-
 	// Displace car for cool effect
 	glm::vec3 carPos = glm::vec3(0);
 	carPos.y -= distance * 0.001f;
@@ -242,32 +244,39 @@ void Car::UpdateActor(float deltaTime)
 {
 	mTime += deltaTime;
 
-	if (mEnableBump)
+	if (mEnableBumpAnim)
 	{
-		mBumpAmplitude = mMaxBumpAmplitude * glm::sin(((6.28318f / mWaveLength) + uWishboneL->GetPosition().z) - mBumpSpeed * mTime);
-		Bump(mBumpAmplitude * 1000.0f);
+		float Amplitude = mMaxBumpAmplitude * 1000.0f * glm::sin(((6.28318f / mWaveLength) + uWishboneL->GetPosition().z) - mBumpSpeed * mTime);
+		Bump(Amplitude);
 	}
-	else if (mInputAxis.x != 0)
+	else if (mSteering && mInputAxis.x != 0)
 	{
-		mEnableBump = false;
+		mEnableBumpAnim = false;
 		mRollAngle += mMaxRollAngle * mInputAxis.x * deltaTime * 2;
-		mRollAngle = mInputAxis.x * glm::min(glm::abs(mRollAngle), mMaxRollAngle);
+		if (mRollAngle < -mMaxRollAngle || mRollAngle > mMaxRollAngle)
+			mRollAngle = mInputAxis.x * mMaxRollAngle;
 
 		Roll(mRollAngle);
 	}
 	else
 	{
-		mRollAngle = 0;
-		Roll(mRollAngle);
-		mBumpAmplitude = 0;
-		scrub = 0;
+		if (mSteering)
+		{
+			mRollAngle -= mRollAngle * deltaTime * 2;
+			if (glm::abs(mRollAngle) < 0.0001f)
+				mRollAngle = 0;
+
+			Roll(mRollAngle);
+			mBumpAmplitude = 0;
+			scrub = 0;
+		}
 	}
 	Actor::UpdateActor(deltaTime);
 }
 
 void Car::ActorInput(const glm::vec2& movementAxis)
 {
-	if(!mEnableBump)
+	if (!mEnableBumpAnim && mSteering)
 		mInputAxis = movementAxis;
 }
 
@@ -315,13 +324,13 @@ glm::vec2 CircleIntersect(glm::vec2 p1, float r1, glm::vec2 p2, float r2, glm::v
 	float a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
 	float h = glm::sqrt(glm::max<float>(r1 * r1 - a * a, 0));
 	glm::vec2 mid = p1 + a * (p2 - p1) / d;
-	glm::vec2 perp = glm::vec2(-(p2-p1).y, (p2-p1).x) / d;
+	glm::vec2 perp = glm::vec2(-(p2 - p1).y, (p2 - p1).x) / d;
 
 	glm::vec2 sol1 = mid + h * perp;
 	glm::vec2 sol2 = mid - h * perp;
 
 	// branch continuity: keep the one closer to last frame
-	return glm::dot(sol1-prevSol, sol1-prevSol) < glm::dot(sol2-prevSol, sol2-prevSol) ? sol1 : sol2;
+	return glm::dot(sol1 - prevSol, sol1 - prevSol) < glm::dot(sol2 - prevSol, sol2 - prevSol) ? sol1 : sol2;
 }
 
 glm::vec2 LineIntersect(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2, float tol)

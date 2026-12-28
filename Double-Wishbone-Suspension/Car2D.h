@@ -27,7 +27,8 @@ private:
 	ImVec2 rAxis;
 
 	// Inputs and Outputs
-	bool mBumpEnabled = true;
+	bool mBumpAnimEnabled;
+	bool mSteeringEnabled;
 	float mBumpAmplitude;
 	float mScrub;
 	float mDelay;
@@ -35,6 +36,9 @@ private:
 	float lTyreCamber;
 	float rTyreCamber;
 	float mRollApplied;
+
+	float inputRoll;
+	int inputBump; // in cm
 	glm::vec2 mRollAxis;
 };
 

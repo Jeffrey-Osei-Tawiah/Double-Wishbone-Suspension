@@ -33,8 +33,10 @@ public:
 	SuspensionConfig GetLeftSuspensionConfig() const { return lConfig; }
 	SuspensionConfig GetRightSuspensionConfig() const { return rConfig; }
 
-	bool IsBumpEnabled() const { return mEnableBump; }
-	void EnableBump(bool enable) { mEnableBump = enable; }
+	bool IsBumpAnimationEnabled() const { return mEnableBumpAnim; }
+	void EnableBumpAnimation(bool enable = true) { mEnableBumpAnim = enable; }
+	bool CanSteer() const { return mSteering; }
+	void EnableSteering(bool enable = true) { mSteering = enable; }
 
 	glm::vec2 GetInputAxis() const { return mInputAxis; }
 
@@ -75,7 +77,9 @@ private:
 
 
 	// Inputs and input data
-	bool mEnableBump = false;
+	bool mEnableBumpAnim = false;
+	bool mSteering = true; // Can steer using A and D keys
+
 	float mTime;
 	float mMaxBumpAmplitude; // in meters
 	float mBumpAmplitude;

@@ -14,7 +14,7 @@ void GroundModelComponent::Draw(Shader* shader)
 	shader->SetFloat("uCellSize", mCellSize);
 
 	shader->SetFloat("uTime", mCar->GetTime());
-	if (mCar->IsBumpEnabled())
+	if (mCar->IsBumpAnimationEnabled())
 		shader->SetFloat("uAmplitude", mCar->GetMaxBumpAmplitude());
 	else shader->SetFloat("uAmplitude", 0);
 

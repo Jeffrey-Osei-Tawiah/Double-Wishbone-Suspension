@@ -13,7 +13,7 @@ GroundPlane::GroundPlane(Car* car)
 void GroundPlane::UpdateActor(float deltaTime)
 {
 	glm::vec2 axis = mCar->GetInputAxis();
-	mOffset += ((axis * 3.0f) + glm::vec2(0, 18)) * deltaTime;
+	mOffset += ((axis * -3.0f) + glm::vec2(0, 18)) * deltaTime;
 	mOffset = glm::mod(mOffset, mCellSize);
 	mPlane->SetOffset(mOffset);
 }
