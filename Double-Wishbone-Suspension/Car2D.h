@@ -15,6 +15,7 @@ public:
 	Car2D(class Car* car);
 	void Update(float deltaTime)override;
 	void UpdateSuspensionGeometry();
+	void UpdateSuspensionOutputs(float deltaTime);
 private:
 	ImVec2 mCanvasSize;
 
@@ -24,5 +25,16 @@ private:
 	SuspensionConfig lTyreConfig;
 	SuspensionConfig rTyreConfig;
 	ImVec2 rAxis;
+
+	// Inputs and Outputs
+	bool mBumpEnabled = true;
+	float mBumpAmplitude;
+	float mScrub;
+	float mDelay;
+	int mInitialCamber;
+	float lTyreCamber;
+	float rTyreCamber;
+	float mRollApplied;
+	glm::vec2 mRollAxis;
 };
 

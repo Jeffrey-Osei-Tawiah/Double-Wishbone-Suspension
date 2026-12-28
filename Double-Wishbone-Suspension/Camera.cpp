@@ -1,11 +1,12 @@
 #include "Camera.h"
 #include <glm/gtc/matrix_transform.hpp>
+#include <SDL3/SDL_log.h>
 
 
 Camera* Camera::mInstance = NULL;
 
 Camera::Camera()
-	:Actor()
+	:Actor(), mFollowActor(NULL)
 {
 	mView = glm::mat4(1.0f);
 	mCamDir = glm::vec3(0, 0, -1);
@@ -14,6 +15,8 @@ Camera::Camera()
 	angleX = 0;
 	angleY = 0;
 	mMoveAxis = glm::vec2(0.0f);
+
+	mCamState = FIRST_PERSON;
 }
 
 Camera* Camera::Instance()
@@ -36,10 +39,30 @@ void Camera::OnMouseMotion(const glm::vec2& motion)
 
 void Camera::ActorInput(const glm::vec2& movementAxis)
 {
-	//mMoveAxis = movementAxis;
+	mMoveAxis = movementAxis;
 }
 
 void Camera::UpdateActor(float deltaTime)
+{
+	switch (mCamState)
+	{
+	case FIRST_PERSON:
+		FirstPersonCamera(deltaTime);
+		break;
+
+	case FOLLOW:
+		if (mFollowActor)
+			FollowCamera(deltaTime);
+		else
+		{
+			SDL_Log("Follow Actor not selected. Default to First Person Mode.\n");
+			mCamState = FIRST_PERSON;
+		}
+		break;
+	}
+}
+
+void Camera::FirstPersonCamera(float deltaTime)
 {
 	angleX += mMouseDelta.x * deltaTime;
 	angleY += mMouseDelta.y * deltaTime;
@@ -64,4 +87,10 @@ void Camera::UpdateActor(float deltaTime)
 	moveDelta += mMoveAxis.x * glm::cross(target, mUp);
 	moveDelta *= speed;
 	SetPosition(GetPosition() + moveDelta);
+}
+
+void Camera::FollowCamera(float deltaTime)
+{
+	mCamDir = glm::normalize(mFollowActor->GetPosition() - GetPosition());
+	mView = glm::lookAt(GetPosition(), GetPosition() + mCamDir, mUp);
 }

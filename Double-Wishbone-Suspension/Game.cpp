@@ -19,6 +19,7 @@
 #include "Car.h"
 #include "GroundPlane.h"
 #include "Car2D.h"
+//#include "CamAngleTestUI.h"
 
 
 #define FPS 60
@@ -206,9 +207,9 @@ void Game::HandleInput()
 {
 	SDL_Event event;
 
-	ImGui_ImplSDL3_ProcessEvent(&event);
 	while (SDL_PollEvent(&event))
 	{
+		ImGui_ImplSDL3_ProcessEvent(&event);
 		switch (event.type)
 		{
 		case SDL_EVENT_QUIT:
@@ -309,9 +310,6 @@ void Game::Render()
 
 	glClearColor(0.28, 0.94, 0.96, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glEnable(GL_BLEND);
-	glEnable(GL_DEPTH_TEST);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	mRenderer.Draw();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -323,11 +321,23 @@ void Game::LoadData()
 {
 	mRenderer.LoadShaders();
 	glEnable(GL_DEPTH_TEST);
-	SDL_SetWindowRelativeMouseMode(mWindow, true);
+	glEnable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	//SDL_SetWindowRelativeMouseMode(mWindow, true);
 
 	formulaCar = new Car(600, 1000, glm::radians(-3.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
+
+	Actor *testObj = new Actor();
+	//ModelComponent* m = new ModelComponent(testObj, "Assets/cube.obj");
+	testObj->SetPosition(-8.2f, 1.0f, -2.0f);
+
+	//CamAngleTestUI *testUI = new CamAngleTestUI(testObj);
+
 	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 4, 12));
+	Camera::Instance()->SetCameraState(Camera::FOLLOW);
+	Camera::Instance()->FollowActor(testObj);
 
 	ground = new GroundPlane(formulaCar);
 	ground->SetScale(glm::vec3(2));

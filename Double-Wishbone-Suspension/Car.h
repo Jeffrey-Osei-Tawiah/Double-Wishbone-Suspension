@@ -17,18 +17,24 @@ public:
 	void Roll(float angle);
 	void Bump(float distance); // in mm
 
+	float GetInitialCamber() const { return tyreCamber_0; }
+
 	float GetLeftTyreCamber()const { return leftTyreCamber; }
 	float GetRightTyreCamber()const { return rightTyreCamber; }
 	float GetScrub()const { return scrub; }
 
 	float GetTime() const { return mTime; }
-	float GetAmplitude() const { return mAmplitude; } // in meters
+	float GetMaxBumpAmplitude() const { return mMaxBumpAmplitude; } // in meters
+	float GetBumpAmplitude() const { return mBumpAmplitude; } // in meters
+	float GetRollAngle() const { return mRollAngle; }
+
 	float GetBumpSpeed() const { return mBumpSpeed; }
 	glm::vec2 GetRollAxis() const { return rAxis; }
 	SuspensionConfig GetLeftSuspensionConfig() const { return lConfig; }
 	SuspensionConfig GetRightSuspensionConfig() const { return rConfig; }
 
-	bool isBumpEnabled() const { return mEnableBump; }
+	bool IsBumpEnabled() const { return mEnableBump; }
+	void EnableBump(bool enable) { mEnableBump = enable; }
 
 	glm::vec2 GetInputAxis() const { return mInputAxis; }
 
@@ -57,7 +63,7 @@ private:
 	float tyreCamber_0; // Initial Camber of tyres
 
 
-	const float tyreWishboneDist = 0.4; // Distance between lower and upper wishbone on tyre in m
+	const float tyreWishboneDist = 0.4f; // Distance between lower and upper wishbone on tyre in m
 	// Other data calculated from Input Parameters
 	float uWishboneLen;
 	float track;
@@ -71,7 +77,8 @@ private:
 	// Inputs and input data
 	bool mEnableBump = false;
 	float mTime;
-	float mAmplitude; // in meters
+	float mMaxBumpAmplitude; // in meters
+	float mBumpAmplitude;
 	float mWaveLength;
 	float mBumpSpeed;
 

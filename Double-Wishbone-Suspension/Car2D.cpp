@@ -4,17 +4,41 @@
 #include "Car.h"
 
 Car2D::Car2D(Car* car)
-    :UIScreen(), mCar(car)
+    :UIScreen(), mCar(car), mBumpAmplitude(0), mDelay(0), mRollApplied(0)
 {
+    mInitialCamber = glm::degrees(mCar->GetInitialCamber());
 }
 
 void Car2D::Update(float deltaTime)
 {
-    UpdateSuspensionGeometry();
+    UpdateSuspensionOutputs(deltaTime);
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(450, 300));
-    if(ImGui::Begin("Suspension Data")) 
+    ImGui::SetNextWindowSize(ImVec2(400, 450));
+    if (ImGui::Begin("Suspension Data"), &isOpened)
     {
+        if (ImGui::TreeNode("Suspension Configuration"))
+        {
+            ImGui::Text("Initial Tyre Camber: %1d degrees", mInitialCamber);
+
+            ImGui::TreePop();
+            ImGui::Spacing();
+        }
+
+        if (ImGui::TreeNode("Input"))
+        {
+            ImGui::Checkbox("Bump Animation", &mBumpEnabled);
+            mCar->EnableBump(mBumpEnabled);
+
+            ImGui::TreePop();
+            ImGui::Spacing();
+        }
+        ImGui::Text("Bump Applied: %2d mm", (int)(mBumpAmplitude * 1000.0f)); ImGui::SameLine(200);
+        ImGui::Text("Scrub: %2d mm", (int)(mScrub * 1000.0f));
+        ImGui::Text("Roll Applied: %2d degrees", (int)mRollApplied);
+        ImGui::Text("Right Camber: %2d degrees", (int)glm::round(lTyreCamber)); ImGui::SameLine(200);
+        ImGui::Text("Left Camber: %2d degrees", (int)glm::round(rTyreCamber));
+        ImGui::Text("Roll Axis: (%.2f , %.2f)", mRollAxis.x, mRollAxis.y);
+
         ImVec2 canvas_p0 = ImGui::GetCursorScreenPos();      // ImDrawList API uses screen coordinates!
         ImVec2 canvas_sz = ImGui::GetContentRegionAvail();   // Resize canvas to what's available
         mCanvasSize = canvas_sz;
@@ -29,6 +53,7 @@ void Car2D::Update(float deltaTime)
         draw_list->AddRect(canvas_p0, canvas_p1, IM_COL32(255, 255, 255, 255));
 
         // Draw grid and suspension
+        UpdateSuspensionGeometry();
         draw_list->PushClipRect(canvas_p0, canvas_p1, true);
 
         const float GRID_STEP = 64.0f;
@@ -38,17 +63,16 @@ void Car2D::Update(float deltaTime)
             draw_list->AddLine(ImVec2(canvas_p0.x, canvas_p0.y + y), ImVec2(canvas_p1.x, canvas_p0.y + y), IM_COL32(200, 200, 200, 40));
         //for (int n = 0; n < points.Size; n += 2)
         //    draw_list->AddLine(ImVec2(origin.x + points[n].x, origin.y + points[n].y), ImVec2(origin.x + points[n + 1].x, origin.y + points[n + 1].y), IM_COL32(255, 255, 0, 255), 2.0f);
-        draw_list->AddLine(lConfig.a1, lConfig.a2, IM_COL32(255, 255, 0, 255), 2.0f);
-        draw_list->AddLine(lConfig.b1, lConfig.b2, IM_COL32(255, 255, 0, 255), 2.0f);
-        draw_list->AddLine(rConfig.a1, rConfig.a2, IM_COL32(255, 255, 0, 255), 2.0f);
-        draw_list->AddLine(rConfig.b1, rConfig.b2, IM_COL32(255, 255, 0, 255), 2.0f);
+        draw_list->AddLine(lConfig.a1, lConfig.a2, IM_COL32(255, 255, 0, 255), 5.0f);
+        draw_list->AddLine(lConfig.b1, lConfig.b2, IM_COL32(255, 255, 0, 255), 5.0f);
+        draw_list->AddLine(rConfig.a1, rConfig.a2, IM_COL32(255, 255, 0, 255), 5.0f);
+        draw_list->AddLine(rConfig.b1, rConfig.b2, IM_COL32(255, 255, 0, 255), 5.0f);
 
         // draw car body rect
         // ToDo: Use PolyLine instead of AddLine
-        draw_list->AddLine(rConfig.a1, lConfig.a1, IM_COL32(255, 255, 255, 255), 4.0f);
-        draw_list->AddLine(lConfig.a1, lConfig.b1, IM_COL32(255, 255, 255, 255), 4.0f);
-        draw_list->AddLine(lConfig.b1, rConfig.b1, IM_COL32(255, 255, 255, 255), 4.0f);
-        draw_list->AddLine(rConfig.b1, rConfig.a1, IM_COL32(255, 255, 255, 255), 4.0f);
+        ImVec2 carRect[4] = { rConfig.a1, lConfig.a1, lConfig.b1, rConfig.b1};
+        draw_list->AddPolyline(carRect, 4, IM_COL32(255, 255, 255, 255), ImDrawFlags_Closed, 5.0f);
+
 
         draw_list->AddConvexPolyFilled(&lTyreConfig.a1, 4, IM_COL32(0, 0, 0, 255));
         draw_list->AddConvexPolyFilled(&rTyreConfig.a1, 4, IM_COL32(0, 0, 0, 255));
@@ -63,6 +87,7 @@ void Car2D::Update(float deltaTime)
 
 void Car2D::UpdateSuspensionGeometry()
 {
+    ImVec2 canvas_p0 = ImGui::GetCursorScreenPos();
     Car::SuspensionConfig lc, rc;
     lc = mCar->GetLeftSuspensionConfig();
     rc = mCar->GetRightSuspensionConfig();
@@ -128,25 +153,41 @@ void Car2D::UpdateSuspensionGeometry()
     rollAxis *= scale; rollAxis.y *= -1;
     rollAxis += glm::vec2(mCanvasSize.x / 2.0f, (mCanvasSize.y / 2.0f) + 100);
 
-    lConfig.a1 = ImVec2(lc.a1.x, lc.a1.y);
-    lConfig.a2 = ImVec2(lc.a2.x, lc.a2.y);
-    lConfig.b1 = ImVec2(lc.b1.x, lc.b1.y);
-    lConfig.b2 = ImVec2(lc.b2.x, lc.b2.y);
+    lConfig.a1 = ImVec2(lc.a1.x + canvas_p0.x, lc.a1.y + canvas_p0.y);
+    lConfig.a2 = ImVec2(lc.a2.x + canvas_p0.x, lc.a2.y + canvas_p0.y);
+    lConfig.b1 = ImVec2(lc.b1.x + canvas_p0.x, lc.b1.y + canvas_p0.y);
+    lConfig.b2 = ImVec2(lc.b2.x + canvas_p0.x, lc.b2.y + canvas_p0.y);
 
-    rConfig.a1 = ImVec2(rc.a1.x, rc.a1.y);
-    rConfig.a2 = ImVec2(rc.a2.x, rc.a2.y);
-    rConfig.b1 = ImVec2(rc.b1.x, rc.b1.y);
-    rConfig.b2 = ImVec2(rc.b2.x, rc.b2.y);
+    rConfig.a1 = ImVec2(rc.a1.x + canvas_p0.x, rc.a1.y + canvas_p0.y);
+    rConfig.a2 = ImVec2(rc.a2.x + canvas_p0.x, rc.a2.y + canvas_p0.y);
+    rConfig.b1 = ImVec2(rc.b1.x + canvas_p0.x, rc.b1.y + canvas_p0.y);
+    rConfig.b2 = ImVec2(rc.b2.x + canvas_p0.x, rc.b2.y + canvas_p0.y);
 
-    lTyreConfig.a1 = ImVec2(lcTyre.a1.x, lcTyre.a1.y);
-    lTyreConfig.a2 = ImVec2(lcTyre.a2.x, lcTyre.a2.y);
-    lTyreConfig.b1 = ImVec2(lcTyre.b1.x, lcTyre.b1.y);
-    lTyreConfig.b2 = ImVec2(lcTyre.b2.x, lcTyre.b2.y);
+    lTyreConfig.a1 = ImVec2(lcTyre.a1.x + canvas_p0.x, lcTyre.a1.y + canvas_p0.y);
+    lTyreConfig.a2 = ImVec2(lcTyre.a2.x + canvas_p0.x, lcTyre.a2.y + canvas_p0.y);
+    lTyreConfig.b1 = ImVec2(lcTyre.b1.x + canvas_p0.x, lcTyre.b1.y + canvas_p0.y);
+    lTyreConfig.b2 = ImVec2(lcTyre.b2.x + canvas_p0.x, lcTyre.b2.y + canvas_p0.y);
 
-    rTyreConfig.a1 = ImVec2(rcTyre.a1.x, rcTyre.a1.y);
-    rTyreConfig.a2 = ImVec2(rcTyre.a2.x, rcTyre.a2.y);
-    rTyreConfig.b1 = ImVec2(rcTyre.b1.x, rcTyre.b1.y);
-    rTyreConfig.b2 = ImVec2(rcTyre.b2.x, rcTyre.b2.y);
+    rTyreConfig.a1 = ImVec2(rcTyre.a1.x + canvas_p0.x, rcTyre.a1.y + canvas_p0.y);
+    rTyreConfig.a2 = ImVec2(rcTyre.a2.x + canvas_p0.x, rcTyre.a2.y + canvas_p0.y);
+    rTyreConfig.b1 = ImVec2(rcTyre.b1.x + canvas_p0.x, rcTyre.b1.y + canvas_p0.y);
+    rTyreConfig.b2 = ImVec2(rcTyre.b2.x + canvas_p0.x, rcTyre.b2.y + canvas_p0.y);
 
-    rAxis = ImVec2(rollAxis.x, rollAxis.y);
+    rAxis = ImVec2(rollAxis.x + canvas_p0.x, rollAxis.y + canvas_p0.y);
+}
+
+void Car2D::UpdateSuspensionOutputs(float deltaTime)
+{
+    mDelay += deltaTime;
+
+    if (mDelay >= 0.2)
+    {
+        mBumpAmplitude = mCar->GetBumpAmplitude();
+        mScrub = mCar->GetScrub();
+        lTyreCamber = glm::degrees(mCar->GetLeftTyreCamber());
+        rTyreCamber = glm::degrees(mCar->GetRightTyreCamber());
+        mRollApplied = glm::degrees(mCar->GetRollAngle());
+        mRollAxis = mCar->GetRollAxis();
+        mDelay = 0;
+    }
 }

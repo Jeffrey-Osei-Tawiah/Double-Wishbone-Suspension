@@ -8,8 +8,8 @@ glm::vec2 LineIntersect(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2, 
 // in mm and rad
 Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	:Actor(), wishboneDist(wishboneDist * 0.001), lWishboneLen(lWishboneLen * 0.001), tyreCamber_0(tyreCamber),
-	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0), mAmplitude(0.1), mBumpSpeed(8), mWaveLength(5),
-	mInputAxis(glm::vec2(0)), mMaxRollAngle(glm::radians(2.0f)), mRollAngle(0), mTime(0)
+	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0), mMaxBumpAmplitude(0.1), mBumpSpeed(8), mWaveLength(5),
+	mInputAxis(glm::vec2(0)), mMaxRollAngle(glm::radians(2.0f)), mRollAngle(0), mTime(0), mBumpAmplitude(0)
 {
 	float x = this->lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber_0);
 	float y = (tyreWishboneDist * glm::cos(tyreCamber_0) - this->wishboneDist);
@@ -178,12 +178,11 @@ void Car::Bump(float distance)
 
 	// Change reference frame so that car remains stationary
 	// adjust value for how much car moves
-
-	float refBump = 0.0005f;
-	a1.y += distance * refBump;
-	b1.y += distance * refBump;
-	a2.y += distance * refBump;
-	b2.y += distance * refBump;
+	
+	//a1.y += distance * 0.001f;
+	//b1.y += distance * 0.001f;
+	//a2.y += distance * 0.001f;
+	//b2.y += distance * 0.001f;
 
 	// Calculate center of rotation
 	glm::vec2 c0 = LineIntersect(a1, a2, b1, b2);
@@ -214,10 +213,10 @@ void Car::Bump(float distance)
 
 	b2 = glm::vec3(CircleIntersect(b1, uWishboneLen, a2, tyreWishboneDist, b2), b2.z);
 
-	a1.y += distance * refBump;
-	b1.y += distance * refBump;
-	a2.y += distance * refBump;
-	b2.y += distance * refBump;
+	//a1.y += distance * 0.001f;
+	//b1.y += distance * 0.001f;
+	//a2.y += distance * 0.001f;
+	//b2.y += distance * 0.001f;
 
 	// Calculate center of rotation
 	glm::vec2 c1 = LineIntersect(a1, a2, b1, b2);
@@ -235,7 +234,7 @@ void Car::Bump(float distance)
 
 	// Displace car for cool effect
 	glm::vec3 carPos = glm::vec3(0);
-	carPos.y -= distance * refBump;
+	carPos.y -= distance * 0.001f;
 	this->SetPosition(carPos);
 }
 
@@ -245,7 +244,8 @@ void Car::UpdateActor(float deltaTime)
 
 	if (mEnableBump)
 	{
-		Bump(mAmplitude * 1000.0f * glm::sin(((6.28318f / mWaveLength) + uWishboneL->GetPosition().z) - mBumpSpeed * mTime));
+		mBumpAmplitude = mMaxBumpAmplitude * glm::sin(((6.28318f / mWaveLength) + uWishboneL->GetPosition().z) - mBumpSpeed * mTime);
+		Bump(mBumpAmplitude * 1000.0f);
 	}
 	else if (mInputAxis.x != 0)
 	{
@@ -259,6 +259,8 @@ void Car::UpdateActor(float deltaTime)
 	{
 		mRollAngle = 0;
 		Roll(mRollAngle);
+		mBumpAmplitude = 0;
+		scrub = 0;
 	}
 	Actor::UpdateActor(deltaTime);
 }
