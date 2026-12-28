@@ -31,6 +31,9 @@ public:
 	class Animation* GetAnimation(const std::string& fileName);
 	void AddAnimation(std::string fileName, class Animation* animation);
 
+	const std::vector<class UIScreen*>& GetUIStack() { return mUIStack; }
+	void PushUI(class UIScreen* screen) { mUIStack.push_back(screen); }
+
 	Renderer& GetRenderer() { return mRenderer; }
 private:
 	static Game* mInstance;
@@ -55,11 +58,15 @@ private:
 	std::unordered_map<std::string, class Skeleton*> mSkeletons;
 	std::unordered_map<std::string, class Animation*> mAnimations;
 
+	// UI stack
+	std::vector<class UIScreen*> mUIStack;
+
 	Renderer mRenderer;
 
 	// Simulation Components
 	class Car* formulaCar;
 	class GroundPlane* ground;
+	class Car2D* carUI;
 	//float timer = 0; // time since game began in seconds
 	//float logTimer = 0; 
 };

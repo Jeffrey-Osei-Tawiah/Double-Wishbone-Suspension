@@ -1,5 +1,9 @@
 #include "Game.h"
 #include <GL/glew.h>
+#include <imgui.h>
+#include <backends/imgui_impl_sdl3.h>
+#include <backends/imgui_impl_opengl3.h>
+
 #include <algorithm>
 
 #include <glm/glm.hpp>
@@ -10,9 +14,11 @@
 #include "SkeletalModelComponent.h"
 #include "Camera.h"
 #include "Model.h"
+#include "UIScreen.h"
 
 #include "Car.h"
 #include "GroundPlane.h"
+#include "Car2D.h"
 
 
 #define FPS 60
@@ -82,6 +88,17 @@ bool Game::Initialize()
 
 	SDL_Log("Using GLEW %s\n", glewGetString(GLEW_VERSION));
 
+	// Setup Imgui context
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard controls
+
+	ImGui::StyleColorsDark();
+
+	ImGui_ImplSDL3_InitForOpenGL(mWindow, mContext);
+	ImGui_ImplOpenGL3_Init("#version 330 core");
+
 	mIsRunning = true;
 	mTicksCount = SDL_GetTicks();
 	LoadData();
@@ -101,6 +118,11 @@ void Game::Runloop()
 void Game::Shutdown()
 {
 	UnloadData();
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplSDL3_Shutdown();
+	ImGui::DestroyContext();
+
 	SDL_GL_DestroyContext(mContext);
 	SDL_DestroyWindow(mWindow);
 	SDL_Quit();
@@ -184,6 +206,7 @@ void Game::HandleInput()
 {
 	SDL_Event event;
 
+	ImGui_ImplSDL3_ProcessEvent(&event);
 	while (SDL_PollEvent(&event))
 	{
 		switch (event.type)
@@ -256,29 +279,34 @@ void Game::Update()
 		}
 	}
 
-	// Temp
-	// Update Car and log data
-	//timer += deltaTime;
-	//logTimer += deltaTime;
+	// Start new ImGui frame
+	ImGui_ImplOpenGL3_NewFrame();
+	ImGui_ImplSDL3_NewFrame();
+	ImGui::NewFrame();
 
-	//float rollAngle = glm::radians(5.0f) * glm::cos(timer);
-	//formulaCar->Roll(rollAngle);
+	// Update UI
+	for (auto ui : mUIStack)
+	{
+		if (ui->GetState() == UIScreen::Active)
+		{
+			ui->Update(deltaTime);
+		}
+	}
 
-	//float bump = 200 * glm::cos(timer);
-	//formulaCar->Bump(bump);
-
-	//if (logTimer > 1.0f)
-	//{
-	//	SDL_Log("Roll Applied: %.1f\n", glm::degrees(rollAngle));
-	//	SDL_Log("Right Tyre Camber : %.1f, Left Tyre Camber : %.1f\n",
-	//		glm::degrees(formulaCar->GetRightTyreCamber()), glm::degrees(formulaCar->GetLeftTyreCamber()));
-
-	//	logTimer = 0;
-	//}
+	for (auto iter = mUIStack.begin(); iter != mUIStack.end(); iter++)
+	{
+		if ((*iter)->GetState() == UIScreen::Closing)
+		{
+			delete (*iter);
+			iter--;
+		}
+	}
 }
 
 void Game::Render()
 {
+	ImGui::Render();
+
 	glClearColor(0.28, 0.94, 0.96, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
@@ -286,6 +314,7 @@ void Game::Render()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	mRenderer.Draw();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 	SDL_GL_SwapWindow(mWindow);
 }
@@ -296,12 +325,14 @@ void Game::LoadData()
 	glEnable(GL_DEPTH_TEST);
 	SDL_SetWindowRelativeMouseMode(mWindow, true);
 
-	formulaCar = new Car(600, 1000, glm::radians(0.f));
+	formulaCar = new Car(600, 1000, glm::radians(-3.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
 	Camera::Instance()->SetPosition(camPos + glm::vec3(5, 4, 12));
 
 	ground = new GroundPlane(formulaCar);
 	ground->SetScale(glm::vec3(2));
+
+	carUI = new Car2D(formulaCar);
 }
 
 void Game::UnloadData()

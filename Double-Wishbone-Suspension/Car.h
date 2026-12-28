@@ -3,6 +3,14 @@
 class Car : public Actor
 {
 public:
+	struct SuspensionConfig
+	{
+		glm::vec3 a1 = glm::vec3(0); // Lower wishbone to car attachment
+		glm::vec3 a2 = glm::vec3(0); // Lower wishbone to tyre attachment
+		glm::vec3 b1 = glm::vec3(0); // Upper wishbone to car attachment
+		glm::vec3 b2 = glm::vec3(0); // Upper wishbone to tyre attachment
+	};
+
 	Car(float wishboneDist, float lWishboneLen, float tyreCamber);
 
 	// Configure suspensions based on Roll and bump
@@ -15,7 +23,11 @@ public:
 
 	float GetTime() const { return mTime; }
 	float GetAmplitude() const { return mAmplitude; } // in meters
-	float GetBumpSpeed() const { return mBumpSpeed; } 
+	float GetBumpSpeed() const { return mBumpSpeed; }
+	glm::vec2 GetRollAxis() const { return rAxis; }
+	SuspensionConfig GetLeftSuspensionConfig() const { return lConfig; }
+	SuspensionConfig GetRightSuspensionConfig() const { return rConfig; }
+
 	bool isBumpEnabled() const { return mEnableBump; }
 
 	glm::vec2 GetInputAxis() const { return mInputAxis; }
@@ -31,11 +43,13 @@ private:
 	class Actor *uWishboneL, *uWishboneR;
 
 	// initial configuration
-	glm::vec3 a0_1; //lower wishbone to car attachment
-	glm::vec3 a0_2; //lower wishbone to tyre attachment
-	glm::vec3 b0_1; //upper wishbone to car attachment
-	glm::vec3 b0_2; //lower wishbone to tyre attachment
+	SuspensionConfig initialConfig;
 	glm::vec2 rAxis_0; // initial point on roll Axis
+
+	// Final configuration
+	SuspensionConfig lConfig;
+	SuspensionConfig rConfig;
+	glm::vec2 rAxis; // point on roll Axis
 
 	//Input Parameters (in meters and rad)
 	float wishboneDist; // Distance between lower and upper wishbone on car
@@ -52,11 +66,10 @@ private:
 	float leftTyreCamber;
 	float rightTyreCamber;
 	float scrub;
-	glm::vec2 rAxis; // point on roll Axis
 
 
 	// Inputs and input data
-	bool mEnableBump = true;
+	bool mEnableBump = false;
 	float mTime;
 	float mAmplitude; // in meters
 	float mWaveLength;
