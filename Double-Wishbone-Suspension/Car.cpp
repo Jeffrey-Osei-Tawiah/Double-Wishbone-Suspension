@@ -86,6 +86,73 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	new ModelComponent(tyreR, "Assets/tyre.obj");
 }
 
+void Car::SetSuspensionConfig(float wishboneDist, float lWishboneLen, float tyreCamber)
+{
+	wishboneDist *= 0.001f;
+	lWishboneLen *= 0.001f;
+	this->lWishboneLen = lWishboneLen;
+	this->wishboneDist = wishboneDist;
+	tyreCamber_0 = tyreCamber;
+
+	float x = lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber_0);
+	float y = (tyreWishboneDist * glm::cos(tyreCamber_0) - wishboneDist);
+	this->uWishboneLen = glm::sqrt(x * x + y * y);
+
+	// Global Position
+	glm::vec3 pos = GetModelMatrix() * glm::vec4(0.4, 0.64, 4.3, 1.0);
+	lWishboneL->SetScale(lWishboneLen, 1, 1);
+	lWishboneL->SetPosition(pos.x, pos.y, pos.z);
+
+	pos = GetModelMatrix() * glm::vec4(0.4, 0.64 + (wishboneDist), 4.3, 1.0);
+	uWishboneL->SetPosition(pos.x, pos.y, pos.z);
+	uWishboneL->SetScale(uWishboneLen, 1, 1);
+	uWishboneL->SetRotation(glm::angleAxis(glm::tan(y / x), glm::vec3(0, 0, 1)));
+
+	// Do the same stuff for Right side but should be mirrored
+	// Global Position
+	pos = GetModelMatrix() * glm::vec4(-0.4, 0.64, 4.3, 1.0);
+	lWishboneR->SetPosition(pos.x, pos.y, pos.z);
+	lWishboneR->SetScale(-lWishboneLen, 1, 1);
+
+	pos = GetModelMatrix() * glm::vec4(-0.4, 0.64 + (wishboneDist), 4.3, 1.0);
+	uWishboneR->SetPosition(pos.x, pos.y, pos.z);
+	uWishboneR->SetScale(-uWishboneLen, 1, 1);
+	uWishboneR->SetRotation(glm::angleAxis(-glm::tan(y / x), glm::vec3(0, 0, 1)));
+
+
+	glm::vec3 tyreAttachment = glm::vec3(lWishboneLen, 0, 0);
+	tyreL->SetPosition(lWishboneL->GetPosition() + tyreAttachment);
+	tyreL->SetRotation(glm::angleAxis(-tyreCamber_0, glm::vec3(0, 0, 1)));
+
+	tyreR->SetPosition(lWishboneR->GetPosition() - tyreAttachment);
+	glm::quat rotation = glm::angleAxis(tyreCamber_0, glm::vec3(0, 0, 1)) * glm::angleAxis(glm::pi<float>(), glm::vec3(0, 1, 0));
+	tyreR->SetRotation(rotation);
+
+
+	initialConfig.a1 = lWishboneL->GetPosition();
+	initialConfig.b1 = uWishboneL->GetPosition();
+	initialConfig.a2 = initialConfig.a1 + glm::vec3(lWishboneLen, 0, 0);
+	initialConfig.b2 = initialConfig.b1 + glm::vec3(x, y, 0);
+
+	glm::vec2 c1 = LineIntersect(initialConfig.a1, initialConfig.a2, initialConfig.b1, initialConfig.b2);
+	rAxis_0 = glm::vec2(0, c1.y);
+
+	rAxis = rAxis_0;
+
+	lConfig.a1 = initialConfig.a1;
+	lConfig.a2 = initialConfig.a2;
+	lConfig.b1 = initialConfig.b1;
+	lConfig.b2 = initialConfig.b2;
+
+	rConfig.a1 = initialConfig.a1; rConfig.a1.x *= -1;
+	rConfig.b1 = initialConfig.b1; rConfig.b1.x *= -1;
+	rConfig.a2 = initialConfig.a2; rConfig.a2.x *= -1;
+	rConfig.b2 = initialConfig.b2; rConfig.b2.x *= -1;
+
+	// Calculate TrackWidth
+	track = (lWishboneLen + 0.6) * 2;
+}
+
 void Car::Roll(float angle)
 {
 	angle *= -1;
@@ -238,6 +305,18 @@ void Car::Bump(float distance)
 	glm::vec3 carPos = glm::vec3(0);
 	carPos.y -= distance * 0.001f;
 	this->SetPosition(carPos);
+}
+
+Car::WishboneParameters Car::GetWishboneParameters() const
+{
+	WishboneParameters p;
+ 	p.initialTyreCamber = tyreCamber_0;
+	p.lWishboneLen = lWishboneLen;
+	p.uWishboneLen = uWishboneLen;
+	p.wishboneDist = wishboneDist;
+	p.tyreWishboneDist = tyreWishboneDist;
+
+	return p;
 }
 
 void Car::UpdateActor(float deltaTime)

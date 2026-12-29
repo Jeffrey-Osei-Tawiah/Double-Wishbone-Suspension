@@ -326,12 +326,12 @@ void Game::LoadData()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	//SDL_SetWindowRelativeMouseMode(mWindow, true);
 
-	formulaCar = new Car(100, 1000, glm::radians(-3.f));
+	formulaCar = new Car(500, 800, glm::radians(-3.f));
 	glm::vec3 camPos = Camera::Instance()->GetPosition();
 
 	Actor *testObj = new Actor();
 	//ModelComponent* m = new ModelComponent(testObj, "Assets/cube.obj");
-	testObj->SetPosition(-8.8f, 1.0f, -2.0f);
+	testObj->SetPosition(-9.0f, 1.0f, -2.0f);
 
 	//CamAngleTestUI *testUI = new CamAngleTestUI(testObj);
 

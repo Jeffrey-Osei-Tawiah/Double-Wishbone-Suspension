@@ -11,14 +11,27 @@ public:
 		glm::vec3 b2 = glm::vec3(0); // Upper wishbone to tyre attachment
 	};
 
+	struct WishboneParameters
+	{
+		float wishboneDist; // Distance between lower and upper wishbone on car
+		float tyreWishboneDist;
+		float lWishboneLen; // Lower wishbone length
+		float uWishboneLen; // Upper wishbone length
+		float initialTyreCamber;
+	};
+
 	Car(float wishboneDist, float lWishboneLen, float tyreCamber);
+
+	// Configure new Suspension parameters
+	void SetSuspensionConfig(float wishboneDist, float lWishboneLen, float tyreCamber);
 
 	// Configure suspensions based on Roll and bump
 	void Roll(float angle);
 	void Bump(float distance); // in mm
 
-	float GetInitialCamber() const { return tyreCamber_0; }
 
+	WishboneParameters GetWishboneParameters() const;
+	float GetInitialCamber() const { return tyreCamber_0; }
 	float GetLeftTyreCamber()const { return leftTyreCamber; }
 	float GetRightTyreCamber()const { return rightTyreCamber; }
 	float GetScrub()const { return scrub; }

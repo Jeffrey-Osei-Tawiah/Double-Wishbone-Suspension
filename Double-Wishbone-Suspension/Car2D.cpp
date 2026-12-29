@@ -5,9 +5,18 @@
 
 Car2D::Car2D(Car* car)
     :UIScreen(), mCar(car), mBumpAmplitude(0), mDelay(0), mRollApplied(0), mBumpAnimEnabled(false), mSteeringEnabled(true),
-    inputRoll(0), inputBump(0)
+    inputRoll(0), inputBump(0), inputWishboneDist(0), inputlWishboneLen(0), inputTyreCamber(0)
 {
-    mInitialCamber = glm::degrees(mCar->GetInitialCamber());
+    Car::WishboneParameters p = mCar->GetWishboneParameters();
+    mWishboneData.initialTyreCamber = glm::degrees(p.initialTyreCamber);
+    mWishboneData.lWishboneLen = p.lWishboneLen;
+    mWishboneData.uWishboneLen = p.uWishboneLen;
+    mWishboneData.wishboneDist = p.wishboneDist;
+    mWishboneData.tyreWishboneDist = p.tyreWishboneDist;
+
+    inputWishboneDist = p.wishboneDist * 1000.0f;
+    inputTyreCamber = mWishboneData.initialTyreCamber;
+    inputlWishboneLen = p.lWishboneLen * 1000.0f;
 }
 
 void Car2D::Update(float deltaTime)
@@ -19,7 +28,29 @@ void Car2D::Update(float deltaTime)
     {
         if (ImGui::TreeNode("Suspension Configuration"))
         {
-            ImGui::Text("Initial Tyre Camber: %1d degrees", mInitialCamber);
+            ImGui::Text("Initial Tyre Camber: %.1f degrees", mWishboneData.initialTyreCamber);
+            ImGui::Text("Lower Wishbone Length: %.2f mm", mWishboneData.lWishboneLen * 1000.0f);
+            ImGui::Text("Upper Wishbone Length: %.2f mm", mWishboneData.uWishboneLen * 1000.0f);
+            ImGui::Text("Distance between connectors on car: %.2f mm", mWishboneData.wishboneDist * 1000.0f);
+            ImGui::Text("Distance between connectors on tyre: %.2f mm", mWishboneData.tyreWishboneDist * 1000.0f);
+
+            ImGui::SeparatorText("Configure Wishbone");
+            ImGui::PushItemWidth(100);
+            ImGui::InputFloat("Tyre Camber", &inputTyreCamber);
+            ImGui::InputFloat("Lower Wishbone Len", &inputlWishboneLen);
+            ImGui::InputFloat("Wishbone Dist", &inputWishboneDist);
+            ImGui::PopItemWidth();
+
+            if (ImGui::Button("Configure"))
+            {
+                mCar->SetSuspensionConfig(inputWishboneDist, inputlWishboneLen, glm::radians(inputTyreCamber));
+                Car::WishboneParameters p = mCar->GetWishboneParameters();
+                mWishboneData.initialTyreCamber = inputTyreCamber;
+                mWishboneData.lWishboneLen = p.lWishboneLen;
+                mWishboneData.uWishboneLen = p.uWishboneLen;
+                mWishboneData.wishboneDist = p.wishboneDist;
+                mWishboneData.tyreWishboneDist = p.tyreWishboneDist;
+            }
 
             ImGui::TreePop();
             ImGui::Spacing();
@@ -105,7 +136,7 @@ void Car2D::Update(float deltaTime)
         draw_list->AddConvexPolyFilled(&rTyreConfig.a1, 4, IM_COL32(0, 0, 0, 255));
 
         // Draw roll Axis
-        draw_list->AddCircleFilled(rAxis, 3, IM_COL32(255, 0, 0, 255));
+        draw_list->AddCircleFilled(rAxis, 6, IM_COL32(255, 0, 0, 255));
 
         draw_list->PopClipRect();
     }

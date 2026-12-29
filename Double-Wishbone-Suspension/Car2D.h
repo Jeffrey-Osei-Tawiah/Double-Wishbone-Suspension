@@ -12,6 +12,16 @@ public:
 		ImVec2 b1 = ImVec2(0, 0); // Upper wishbone to car attachment
 		ImVec2 b2 = ImVec2(0, 0); // Upper wishbone to tyre attachment
 	};
+
+	struct WishboneParameters
+	{
+		float wishboneDist; // Distance between lower and upper wishbone on car
+		float tyreWishboneDist;
+		float lWishboneLen; // Lower wishbone length
+		float uWishboneLen; // Upper wishbone length
+		float initialTyreCamber;
+	};
+
 	Car2D(class Car* car);
 	void Update(float deltaTime)override;
 	void UpdateSuspensionGeometry();
@@ -32,13 +42,18 @@ private:
 	float mBumpAmplitude;
 	float mScrub;
 	float mDelay;
-	int mInitialCamber;
 	float lTyreCamber;
 	float rTyreCamber;
 	float mRollApplied;
 
 	float inputRoll;
 	int inputBump; // in cm
+	float inputWishboneDist;
+	float inputlWishboneLen;
+	float inputTyreCamber;
+
 	glm::vec2 mRollAxis;
+
+	 WishboneParameters mWishboneData;
 };
 
