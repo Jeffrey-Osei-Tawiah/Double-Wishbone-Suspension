@@ -20,6 +20,13 @@ public:
 		float initialTyreCamber;
 	};
 
+	enum LastApplied
+	{
+		NONE,
+		BUMP,
+		ROLL
+	};
+
 	Car(float wishboneDist, float lWishboneLen, float tyreCamber);
 
 	// Configure new Suspension parameters
@@ -28,6 +35,7 @@ public:
 	// Configure suspensions based on Roll and bump
 	void Roll(float angle);
 	void Bump(float distance); // in mm
+	void SetCurrentAsDefault();
 
 
 	WishboneParameters GetWishboneParameters() const;
@@ -66,6 +74,7 @@ private:
 	// initial configuration
 	SuspensionConfig initialConfig;
 	glm::vec2 rAxis_0; // initial point on roll Axis
+	glm::vec3 initialPos; // initial car position
 
 	// Final configuration
 	SuspensionConfig lConfig;
@@ -102,5 +111,8 @@ private:
 	glm::vec2 mInputAxis;
 	float mMaxRollAngle;
 	float mRollAngle;
+
+
+	LastApplied mLastApplied;
 };
 

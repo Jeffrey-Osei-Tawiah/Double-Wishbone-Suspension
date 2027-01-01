@@ -9,7 +9,7 @@ glm::vec2 LineIntersect(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2, 
 Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	:Actor(), wishboneDist(wishboneDist * 0.001), lWishboneLen(lWishboneLen * 0.001), tyreCamber_0(tyreCamber),
 	leftTyreCamber(tyreCamber), rightTyreCamber(tyreCamber), scrub(0), mMaxBumpAmplitude(0.1), mBumpSpeed(8), mWaveLength(5),
-	mInputAxis(glm::vec2(0)), mMaxRollAngle(glm::radians(2.0f)), mRollAngle(0), mTime(0), mBumpAmplitude(0)
+	mInputAxis(glm::vec2(0)), mMaxRollAngle(glm::radians(2.0f)), mRollAngle(0), mTime(0), mBumpAmplitude(0), mLastApplied(NONE)
 {
 	float x = this->lWishboneLen + tyreWishboneDist * glm::sin(tyreCamber_0);
 	float y = (tyreWishboneDist * glm::cos(tyreCamber_0) - this->wishboneDist);
@@ -72,6 +72,7 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 	rConfig.a2 = initialConfig.a2; rConfig.a2.x *= -1;
 	rConfig.b2 = initialConfig.b2; rConfig.b2.x *= -1;
 
+	initialPos = GetPosition();
 	// Calculate TrackWidth
 	track = (this->lWishboneLen + 0.6) * 2;
 
@@ -88,6 +89,12 @@ Car::Car(float wishboneDist, float lWishboneLen, float tyreCamber)
 
 void Car::SetSuspensionConfig(float wishboneDist, float lWishboneLen, float tyreCamber)
 {
+	// TODO
+	// have the user set a position for the car again
+	// For now car is set to (0, 0, 0)
+	SetPosition(0);
+	initialPos = glm::vec3(0);
+
 	wishboneDist *= 0.001f;
 	lWishboneLen *= 0.001f;
 	this->lWishboneLen = lWishboneLen;
@@ -211,7 +218,7 @@ void Car::Roll(float angle)
 	rConfig.b2 = b2;
 
 	// Rotate car body for cool effect
-	glm::vec3 carPos = glm::vec3(0);
+	glm::vec3 carPos = initialPos;
 	carPos = (glm::angleAxis(angle, glm::vec3(0, 0, 1)) * (carPos - glm::vec3(rAxis_0, 0))) + glm::vec3(rAxis_0, 0);
 	this->SetPosition(carPos);
 	this->SetRotation(glm::angleAxis(angle, glm::vec3(0, 0, 1)));
@@ -224,6 +231,8 @@ void Car::Roll(float angle)
 	rot = tyreL->GetRotation();
 	rot = glm::angleAxis(tyreRot, glm::vec3(0, 1, 0)) * rot;
 	tyreL->SetRotation(rot);
+
+	mLastApplied = Car::ROLL;
 }
 
 void Car::Bump(float distance)
@@ -302,10 +311,28 @@ void Car::Bump(float distance)
 	rConfig.b2 = b2;
 
 	// Displace car for cool effect
-	glm::vec3 carPos = glm::vec3(0);
+	glm::vec3 carPos = initialPos;
 	carPos.y -= distance * 0.001f;
 	this->SetPosition(carPos);
+
+	mLastApplied = Car::BUMP;
 }
+
+void Car::SetCurrentAsDefault()
+{
+	// Bump only affects ride height, does not rotate car
+	if (mLastApplied == Car::BUMP)
+	{
+		initialConfig.a1 = lConfig.a1;
+		initialConfig.a2 = lConfig.a2;
+		initialConfig.b1 = lConfig.b1;
+		initialConfig.b2 = lConfig.b2;
+		rAxis_0 = rAxis;
+		initialPos = GetPosition();
+	}
+}
+
+
 
 Car::WishboneParameters Car::GetWishboneParameters() const
 {

@@ -20,7 +20,7 @@ void main()
 {
 	vPos = vec2(aPos.x, aPos.z);
 	float k = 6.28318 / wavelength;
-    float y = uAmplitude * sin(k * (dot(aPos, dir) - uSpeed * uTime));
+    float y = uAmplitude * sin(k * (dot(aPos, dir) + uSpeed * uTime));
 
 	if(uAmplitude != 0)
 		depth = ((uAmplitude + y) / (2 *uAmplitude));

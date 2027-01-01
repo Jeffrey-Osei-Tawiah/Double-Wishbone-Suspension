@@ -17,6 +17,9 @@ Car2D::Car2D(Car* car)
     inputWishboneDist = p.wishboneDist * 1000.0f;
     inputTyreCamber = mWishboneData.initialTyreCamber;
     inputlWishboneLen = p.lWishboneLen * 1000.0f;
+
+    mRollAxis = mCar->GetRollAxis();
+    inputRollHeight = mRollAxis.y;
 }
 
 void Car2D::Update(float deltaTime)
@@ -87,6 +90,15 @@ void Car2D::Update(float deltaTime)
                 }
             }
 
+            ImGui::PushItemWidth(100);
+            ImGui::SliderFloat("Ride Height", &inputRollHeight, 0.3f, 1, "%.2f meters");
+
+            ImGui::PopItemWidth();
+            if (ImGui::Button("Set As Default##3"))
+            {
+                mCar->SetCurrentAsDefault();
+            }
+
             ImGui::TreePop();
             ImGui::Spacing();
         }
@@ -135,7 +147,8 @@ void Car2D::Update(float deltaTime)
         draw_list->AddConvexPolyFilled(&lTyreConfig.a1, 4, IM_COL32(0, 0, 0, 255));
         draw_list->AddConvexPolyFilled(&rTyreConfig.a1, 4, IM_COL32(0, 0, 0, 255));
 
-        // Draw roll Axis
+        // Draw roll Axis & next possible roll axis
+        draw_list->AddCircleFilled(mInputRollAxis, 4.0f, IM_COL32(0, 255, 0, 255));
         draw_list->AddCircleFilled(rAxis, 6, IM_COL32(255, 0, 0, 255));
 
         draw_list->PopClipRect();
@@ -150,6 +163,7 @@ void Car2D::UpdateSuspensionGeometry()
     lc = mCar->GetLeftSuspensionConfig();
     rc = mCar->GetRightSuspensionConfig();
     glm::vec2 rollAxis = mCar->GetRollAxis();
+    glm::vec2 nextRollAxis = glm::vec2(0, inputRollHeight);
     float scale = 80.0f;
 
     Car::SuspensionConfig lcTyre;
@@ -211,6 +225,9 @@ void Car2D::UpdateSuspensionGeometry()
     rollAxis *= scale; rollAxis.y *= -1;
     rollAxis += glm::vec2(mCanvasSize.x / 2.0f, (mCanvasSize.y / 2.0f) + 100);
 
+    nextRollAxis *= scale; nextRollAxis *= -1;
+    nextRollAxis += glm::vec2(mCanvasSize.x / 2.0f, (mCanvasSize.y / 2.0f) + 100);
+
     lConfig.a1 = ImVec2(lc.a1.x + canvas_p0.x, lc.a1.y + canvas_p0.y);
     lConfig.a2 = ImVec2(lc.a2.x + canvas_p0.x, lc.a2.y + canvas_p0.y);
     lConfig.b1 = ImVec2(lc.b1.x + canvas_p0.x, lc.b1.y + canvas_p0.y);
@@ -232,6 +249,7 @@ void Car2D::UpdateSuspensionGeometry()
     rTyreConfig.b2 = ImVec2(rcTyre.b2.x + canvas_p0.x, rcTyre.b2.y + canvas_p0.y);
 
     rAxis = ImVec2(rollAxis.x + canvas_p0.x, rollAxis.y + canvas_p0.y);
+    mInputRollAxis = ImVec2(nextRollAxis.x + canvas_p0.x, nextRollAxis.y + canvas_p0.y);
 }
 
 void Car2D::UpdateSuspensionOutputs(float deltaTime)

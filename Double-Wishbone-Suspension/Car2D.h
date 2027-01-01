@@ -35,6 +35,7 @@ private:
 	SuspensionConfig lTyreConfig;
 	SuspensionConfig rTyreConfig;
 	ImVec2 rAxis;
+	ImVec2 mInputRollAxis; // indicator to show where you set the roll axis to be
 
 	// Inputs and Outputs
 	bool mBumpAnimEnabled;
@@ -51,6 +52,7 @@ private:
 	float inputWishboneDist;
 	float inputlWishboneLen;
 	float inputTyreCamber;
+	float inputRollHeight;
 
 	glm::vec2 mRollAxis;
 
